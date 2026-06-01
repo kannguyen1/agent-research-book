@@ -1,116 +1,236 @@
-# 284 — Cipher-Sec × Seven-Layer Stack Apply Plan 2026
+# 284 -- Cipher-Sec: Architecture of a Security-Domain Specialist Agent
 
-**Anchors.** Cipher-Sec — security agent (vulnerability triage, threat modeling, security review, incident response) ([projects/cipher-sec](../projects/cipher-sec/)). Per-layer source: [225](225-agent-era-scaling-synthesis.md), [258](258-agent-protocol-stack-synthesis-2026.md), [263](263-production-agent-runtime-synthesis-2026.md), [268](268-agent-operations-synthesis-2026.md), [273](273-agent-security-synthesis-2026.md), [269](269-prompt-injection-2026.md), [270](270-agent-supply-chain-security.md), [271](271-agent-isolation-patterns.md). Companion: [49-agents-of-chaos-red-teaming](49-agents-of-chaos-red-teaming.md), [22-guardrails-prompt-injection](22-guardrails-prompt-injection.md), [35-malicious-intermediary-attacks](35-malicious-intermediary-attacks.md).
+**Anchors.** Cipher-Sec -- security agent performing vulnerability triage, threat modeling, security review, and incident response ([projects/cipher-sec](../projects/cipher-sec/)). Synthesis anchors: [225](225-agent-era-scaling-synthesis.md), [258](258-agent-protocol-stack-synthesis-2026.md), [263](263-production-agent-runtime-synthesis-2026.md), [268](268-agent-operations-synthesis-2026.md), [273](273-agent-security-synthesis-2026.md), [269](269-prompt-injection-2026.md), [270](270-agent-supply-chain-security.md), [271](271-agent-isolation-patterns.md). Companion: [49-agents-of-chaos-red-teaming](49-agents-of-chaos-red-teaming.md), [22-guardrails-prompt-injection](22-guardrails-prompt-injection.md), [35-malicious-intermediary-attacks](35-malicious-intermediary-attacks.md), [02-cross-model-adversarial-pair](../projects/polaris/docs/blocks/02-cross-model-adversarial-pair.md).
 
-**One-line definition.** A **per-layer apply plan** for cipher-sec — the **security agent** that performs vulnerability triage, threat modeling, security review, and security-incident response — emphasizing the **highest security discipline** (cipher-sec must defend itself against the same attacks it identifies in others), **multi-tier verifier ensemble** for security-finding confidence, **strict tool-output handling** because security-relevant content (CVE feeds, exploit databases, untrusted code samples) is high-risk, and **regulatory compliance** ([272](272-agent-compliance-and-audit.md)) since security agents in regulated industries (finance, healthcare, government) face the strongest audit requirements — staged across four 90-day phases targeting security-team adoption.
+**One-line definition.** Cipher-Sec is the **security-domain specialist** that performs vulnerability triage (CVE analysis, exploit prioritization), threat modeling (STRIDE-shape decomposition), security code review (SAST + LLM-augmented analysis), security-incident response (handoff target from Aegis-Ops), and compliance audit support (gap analysis vs frameworks). It is the most heavily defended agent in the ecosystem -- the agent that finds vulnerabilities must not become one. Its architecture layers adversarial-finetuned base models, a 3+ model-family verifier ensemble, Firecracker micro-VM isolation for exploit analysis, capability-based MAC for all operations, and cryptographic chain-of-custody (Sigstore) for every security finding -- because cipher-sec's outputs are used to make real-world security decisions.
 
-## Cipher-Sec shape
+---
 
-Cipher-Sec is a **security-domain specialist agent** running:
-- vulnerability triage (CVE analysis, prioritization);
-- threat modeling (STRIDE-shape analysis on architectures);
-- security code review (SAST findings + LLM-augmented analysis);
-- security-incident response (handoff target from aegis-ops);
-- compliance audit support (gap analysis vs frameworks).
+## 1. Core Architecture
 
-Critical property: cipher-sec **reads adversarial content** (exploits, CVE descriptions, attacker-controlled samples) as part of normal operation; it must be the **most defended** agent in the ecosystem because compromise of cipher-sec is leverage for compromising everything cipher-sec touches.
+### 1.1 Vulnerability Triage Pipeline
 
-## Per-layer plan
+The vulnerability triage pipeline processes incoming CVEs and determines which require immediate attention:
 
-### L1 Foundation — security-grade
+```
+[CVE Feed] [NVD] [CISA KEV] [Vendor Advisories] [Internal Scanners]
+     │          │         │            │                │
+     └──────────┴─────────┴────────────┴────────────────┘
+                            │
+                  [CVE Ingestion + Normalization]
+                            │
+                  [Severity Analysis]
+        (CVSS score + exploitability + reachability + impact)
+                            │
+                  [Prioritization Engine]
+    (P0: actively exploited + reachable + critical impact)
+    (P1: known exploit + reachable + high impact)
+    (P2: known exploit + not reachable OR reachable + no exploit)
+    (P3: low severity OR not reachable)
+                            │
+                  [Remediation Recommendation]
+     (patch available? workaround? accept risk? escalate?)
+                            │
+                  [Verifier Ensemble]
+    (3+ model families cross-check severity and recommendation)
+                            │
+                  [Output: Security Advisory]
+    (with cryptographic chain-of-custody and Sigstore signature)
+```
 
-`harness_core/foundation/`. **Strictest Permission Bridge** — every external tool call gated; default-deny on unknown action kinds. Per-engagement permission contexts; client-specific scope.
+**Key design decisions:**
+- Severity is computed from a weighted formula: `0.4 × CVSS_score + 0.3 × exploit_maturity + 0.2 × asset_criticality + 0.1 × reachability`. This weighting is configurable per deployment; the default reflects industry best practice from FIRST's CVSS user guide.
+- The prioritization engine uses a configurable rules engine (rules expressed in YAML) rather than LLM-only judgment, because deterministic severity classification is auditable in ways that LLM judgment is not.
+- Every P0 and P1 finding must pass through the verifier ensemble before being published.
 
-### L2 Capability — security-domain specialization
+### 1.2 STRIDE Threat Modeling Engine
 
-[225-agent-era-scaling-synthesis](225-agent-era-scaling-synthesis.md):
+Cipher-Sec performs automated threat modeling on system architectures using the STRIDE decomposition:
 
-- **Pretraining**: domain-finetuned ([275-agent-finetuning-2026](275-agent-finetuning-2026.md)) on security corpus (CVEs, security-research papers, exploit databases, OWASP, CWE).
-- **TTC**: thinking model for hard threat-modeling questions; reasoning lift important.
-- **Trajectory**: long-horizon for comprehensive audits.
-- **Multi-agent**: STRIDE-shape teams (one specialist per category).
-- **Verifier**: cross-channel ensemble (3+ model families) for high-stakes findings.
+```
+[System Architecture] (diagram, IaC config, or natural-language description)
+        │
+        ▼
+[Architecture Parser]  ← extract components, data flows, trust boundaries
+        │
+        ▼
+[STRIDE Decomposition]  ← six parallel analysis tracks:
+        │
+        ├── [Spoofing Analyst]  ← authentication bypass, identity forgery
+        ├── [Tampering Analyst]  ← data modification, integrity violations
+        ├── [Repudiation Analyst]  ← audit-log gaps, non-repudiation failures
+        ├── [Info Disclosure Analyst]  ← data leaks, side channels, PII exposure
+        ├── [Denial of Service Analyst]  ← resource exhaustion, availability attacks
+        └── [Elevation of Privilege Analyst]  ← permission escalation, sandbox escape
+        │
+        ▼
+[Threat Aggregation]  ← merge findings, deduplicate, score by severity
+        │
+        ▼
+[Verifier Ensemble]  ← 3+ model families cross-check findings
+        │
+        ▼
+[Threat Model Report]  ← structured findings with CVSS scores and remediation guidance
+```
 
-### L3 Protocol — secure-by-default
+The six STRIDE analysts are implemented as Anthropic Agent Teams ([250](250-anthropic-agent-teams.md)): a lead analyst dispatches the architecture description to six specialized teammates, each analyzing their assigned threat category. The lead aggregates the findings, identifies cross-category threat chains (e.g., spoofing enables tampering which enables elevation of privilege), and produces the consolidated report.
 
-[258-agent-protocol-stack-synthesis-2026](258-agent-protocol-stack-synthesis-2026.md). Stricter trust tiers throughout:
+### 1.3 Multi-Model Verifier Ensemble
 
-- **MCP**: only `verified-vendor` MCP servers; CVE database, exploit-DB, OWASP, NVD, CISA KEV.
-- **A2A**: minimal; mostly receiving incident handoffs from aegis-ops.
-- **AGNTCY**: highest trust tier publication.
-- **Tailscale + NATS**: strictest ACLs.
-- **SKILL.md + marketplace**: vendored skills only initially; marketplace skills require manual review even at `audited` tier.
-- **Routines + Agent Teams**: Routines for nightly CVE scans + dependency audits; Agent Teams for STRIDE-shape parallel analysis.
+The verifier ensemble is the load-bearing quality control for all cipher-sec outputs:
 
-### L4 Runtime — LangGraph for audit workflows
+```
+[Finding] (CVE severity, threat model finding, code review result)
+        │
+        ├──► [Model 1: Claude Opus 4.5] → Verdict {PASS, FLAG, REJECT} + confidence
+        ├──► [Model 2: GPT-5.1]         → Verdict {PASS, FLAG, REJECT} + confidence
+        └──► [Model 3: DeepSeek-R1]     → Verdict {PASS, FLAG, REJECT} + confidence
+                    │
+                    ▼
+           [Verdict Aggregator]
+        │
+        ├── (unanimous PASS) → accept finding
+        ├── (majority PASS, 1 FLAG) → accept with annotation
+        ├── (majority PASS, 1 REJECT) → escalate to human
+        ├── (majority FLAG/REJECT) → reject finding for revision
+        └── (split vote) → escalate to human with all three verdicts
+```
 
-[259-langgraph-deep-dive](259-langgraph-deep-dive.md). Security audits are state-machine workflows (gather → analyze → verify → report); LangGraph fits. Time-travel capability is valuable for security postmortems. Postgres checkpointer mandatory.
+The ensemble uses models from three different vendors (Anthropic, OpenAI, DeepSeek) specifically to ensure architectural diversity -- a bias or vulnerability in one vendor's training pipeline will not affect the other two. The verifier ensemble is mandatory for all P0 and P1 findings, threat model reports, and security code review outputs that affect production systems.
 
-### L5 Security — defense-in-depth maximalism
+### 1.4 Exploit Analysis Sandbox
 
-[273-agent-security-synthesis-2026](273-agent-security-synthesis-2026.md). Cipher-sec must be the most defended:
+When cipher-sec must analyze a proof-of-concept exploit, suspicious code sample, or attacker-controlled artifact, it does so in a strict sandbox:
 
-- **Prompt-injection defense.** Maximum: full 5-layer defense + adversarial-finetuning (Tülu-3 + adversarial corpus); attack-replay regression suite; multi-turn anomaly detection. Cipher-sec reads attacker-content extensively — defense is structural.
-- **Supply chain.** Vendored everything possible; SBOM with cosign / Sigstore signing; revocation routine running every 4 hours instead of nightly.
-- **Isolation.** **Highest tier**: micro-VM ([271-agent-isolation-patterns](271-agent-isolation-patterns.md), Firecracker / gVisor); capability-based MAC (SELinux); strict network egress allowlist (CVE / NVD / KEV / OWASP only); per-engagement isolated tenant.
-- **Bright-line gates.** Every external action gated; **two-person review** for any client-data-touching action; cross-channel verifier on every high-confidence finding.
-- **Memory provenance.** All memory tagged with classification (public / internal / client-confidential).
-- **Audit log** in tamper-evident storage with cryptographic chain-of-custody.
+```
+[Suspicious Artifact] (exploit code, malicious package, suspicious email attachment)
+        │
+        ▼
+[Static Analysis]  ← AST parsing, pattern matching, YARA rules (safe, no execution)
+        │
+        ▼
+[Dynamic Analysis]  ← executed in Firecracker micro-VM
+        │
+        ├── [Network]: egress-only to controlled sinkhole; no real internet
+        ├── [Filesystem]: ephemeral overlay; discarded after analysis
+        ├── [Syscalls]: seccomp filter allowlisting only safe syscalls
+        └── [Time limit]: 300-second hard cap; VM destroyed after
+        │
+        ▼
+[Behavior Report]  ← syscall trace, network connections attempted, filesystem modifications
+        │
+        ▼
+[Classifier]  ← is this malicious? what does it do? what is its blast radius?
+```
 
-### L6 Operations — security-grade SRE
+---
 
-[268-agent-operations-synthesis-2026](268-agent-operations-synthesis-2026.md):
+## 2. Component Breakdown by Seven-Layer Stack
 
-- **Observability.** Full OTel + HIR; security-event-specific spans; SIEM integration.
-- **Evaluation.** Per-finding-type accuracy + false-positive rate; eval against known-CVE corpus; adversarial-input robustness.
-- **Durability.** LangGraph + Postgres; idempotency keys; saga for multi-step audits.
-- **SRE.** Production-grade with security-incident-aware runbooks; on-call rotation including a security engineer; incident severity tiers (P0 = client-data exposed, P1 = compromise detected, P2 = false-positive flood, P3 = degraded).
+### L1 -- Foundation (Security-Grade)
 
-### L7 Compliance — strongest
+- **Permission Bridge:** Strictest configuration. Every external tool call is gated. Default-deny on unknown action kinds. Per-engagement permission contexts -- a client's security audit has a different permission scope than internal vulnerability scanning. No `--dangerously-skip-permissions` equivalent exists in any mode.
+- **Bright-Line Gates:** CLIENT_DATA_ACCESS, PUBLISH_FINDING, SHARE_WITH_THIRD_PARTY, MODIFY_PRODUCTION_CONFIG, EXECUTE_EXPLOIT (in sandbox), EXECUTE_EXPLOIT_UNSANDBOXED (never allowed).
+- **Daemon:** Always-on for scheduled security scans (nightly CVE sweep, dependency audit, certificate expiry check). Also processes real-time security-incident handoffs from Aegis-Ops.
 
-[272-agent-compliance-and-audit](272-agent-compliance-and-audit.md). Cipher-sec serves regulated clients; compliance is mandatory:
+### L2 -- Capability (Security-Domain Specialization)
 
-- **SOC 2 Type II** annual audit covering all five trust services (security, availability, confidentiality, privacy, processing integrity).
-- **ISO/IEC 42001** AI Management System certification.
-- **ISO/IEC 27001** Information Security Management.
-- **EU AI Act** — likely high-risk if used in critical-infrastructure security.
-- **Industry-specific**: PCI-DSS for finance clients, HIPAA for healthcare clients, FedRAMP for US-government clients.
-- **Audit trail** with cryptographic chain-of-custody (Sigstore transparency log).
+- **Pretraining (A1):** Domain-finetuned base model ([275](275-agent-finetuning-2026.md)) on security corpus: CVE database, NVD, CISA KEV, OWASP Top 10, CWE Top 25, security research papers, exploit writeups, incident postmortems, compliance framework documentation. The finetuning is adversarial -- the model is trained on adversarial inputs designed to trigger false negatives, making it resistant to evasion.
+- **Test-Time Compute (A2):** High TTC allocation for threat modeling and complex vulnerability analysis. Extended thinking enabled by default for these tasks. Lower TTC for CVE triage (throughput matters when processing thousands of CVEs).
+- **Trajectory Budget (A3):** Long-horizon trajectories for comprehensive security audits (can span hours). Medium trajectories for threat modeling. Short trajectories for CVE triage.
+- **Multi-Agent (A4):** STRIDE-shape Agent Teams for threat modeling (six parallel specialists). Multi-perspective review team for security code review (one specialist each for authn, authz, crypto, input validation, data handling, logging). All teams use structured channel communication per MAST best practices.
+- **Verifier (V):** 3+ model-family ensemble mandatory for high-stakes findings. Adversarial-finetuned verifier models trained to catch security-relevant hallucinations. Cross-channel verification for all published outputs.
 
-## Phased rollout
+### L3 -- Protocol Stack (Secure-by-Default)
 
-| Phase | Scope | Duration |
-|---|---|---|
-| **P1** | L1 Foundation + L2 Capability (CVE + threat-modeling) + L3 (MCP integrations) | 90 days |
-| **P2** | L4 Runtime (LangGraph) + **L5 Security maximalism** + adversarial finetuning | 90 days |
-| **P3** | L6 Operations (security-grade SRE) + STRIDE-shape Agent Teams | 90 days |
-| **P4** | **L7 Compliance** (SOC 2 + ISO 27001 + ISO 42001 + industry-specific) + production hardening | 90 days |
+- **MCP** ([256](256-mcp-2025-2026-evolution.md)): Only `verified-vendor` trust-tier MCP servers. CVE database MCPs (NVD, CISA KEV, OSV). Code analysis MCPs (Semgrep, CodeQL, Snyk). Infrastructure MCPs (read-only access to target systems for configuration review). All MCP connections use mTLS with pinned certificates.
+- **A2A** ([254](254-a2a-protocol-deep-dive.md)): Minimal exposure. Cipher-Sec receives security-incident handoffs from Aegis-Ops via A2A. It does not expose internal capabilities externally. Signed Agent Cards with EdDSA and short-lived tokens.
+- **AGNTCY** ([255](255-agntcy-oasf-acp-deep-dive.md)): Published OASF manifest at highest trust tier (`verified-vendor`). Trust attributes include: adversarial_training_passing, sandboxed, audited.
+- **NATS + Tailscale** ([253](253-tailscale-nats-mesh-for-distributed-agents.md)): Strictest ACLs. NATS subjects for internal incident coordination only; no public subjects. Tailscale ACL rules restrict connectivity to known peer agents and required external services only.
+- **SKILL.md + Marketplace** ([257](257-agent-skill-marketplace-landscape.md)): Vendored security skills primary. Marketplace skills require manual review even at `audited` tier. No automatic installation of marketplace skills -- every installation requires human approval.
+- **Routines + Agent Teams** ([252](252-routines-pattern-for-self-hosted-agents.md), [250](250-anthropic-agent-teams.md)): Routines for nightly CVE scans, nightly dependency audits, weekly certificate expiry checks, and weekly threat-intelligence feed reviews. Agent Teams for STRIDE decomposition and multi-perspective code review.
 
-## Cipher-Sec-specific patterns
+### L4 -- Runtime (LangGraph for Audit Workflows)
 
-- **Adversarial-finetuned base model.** Trained on adversarial inputs to recognize and refuse.
-- **Multi-model verifier ensemble.** 3+ model families voting on high-stakes findings.
-- **STRIDE-shape Agent Teams**: Spoofing / Tampering / Repudiation / Information Disclosure / Denial of Service / Elevation of Privilege as parallel investigators ([250-anthropic-agent-teams](250-anthropic-agent-teams.md)).
-- **Cryptographic chain-of-custody** on findings (Sigstore transparency log).
-- **Two-person review** for client-data actions.
-- **Sandboxed exploit analysis** (micro-VM for parsing exploit databases).
-- **Per-engagement tenancy isolation** (no cross-client data flow).
-- **Compliance-as-code** maximally adopted.
+LangGraph ([259](259-langgraph-deep-dive.md)) for all stateful security workflows:
 
-## Cost economics
+- **Vulnerability Audit Workflow:** StateGraph modeling the full audit lifecycle: scope → gather → analyze → verify → report → remediate → re-verify. Time-travel capability via LangGraph checkpoint replay is valuable for incident postmortems ("what did cipher-sec know at step 12 of the audit?").
+- **Postgres Checkpointer:** Mandatory for durability and audit. Every finding, every verifier verdict, and every remediation recommendation is a checkpointed state transition.
+- **Time-travel replay:** For postmortems and compliance audits, any previous state of an audit can be replayed from its checkpoint. This is load-bearing for SOC 2 and ISO 27001 evidence collection.
 
-[278-agent-unit-economics-2026](278-agent-unit-economics-2026.md). Cipher-sec serves enterprise security teams:
+### L5 -- Security (Defense-in-Depth Maximalism)
 
-- Per-engagement cost: $50-500 (LLM + compute) for typical audit.
-- Pricing model: per-audit or per-month enterprise contract.
-- ROI: human security-engineer hour at $200-500; cipher-sec produces output at fraction.
+Cipher-Sec must be the most defended agent because its compromise cascades to everything it touches:
 
-## Cross-project dependencies
+- **Prompt-Injection Defense (Maximum Configuration):**
+  - Full 5-layer defense from [273](273-agent-security-synthesis-2026.md)
+  - Adversarial-finetuned base model (Tulu-3 methodology with security-specific adversarial corpus)
+  - Attack-replay regression suite in CI: known prompt-injection attacks from [269](269-prompt-injection-2026.md) replayed on every model update; regression blocks deployment
+  - Multi-turn anomaly detection: monitors for slow-build attacks that span multiple interaction turns
+  - Exploit content classifier: specialized classifier trained on exploit code, shellcode, and obfuscated payloads to distinguish "this is an exploit I am analyzing" from "this is an exploit trying to attack me"
+  - Spotlight prompting with maximum isolation framing on all external content
 
-- **Argus** ([282](282-argus-seven-layer-stack-apply-plan.md)) for vendored security-skills (with manual override on trust tier).
-- **Aegis-Ops** ([283](283-aegis-ops-seven-layer-stack-apply-plan.md)) for security-incident handoff.
-- **Lyra patterns** ([280](280-lyra-seven-layer-stack-apply-plan.md)) for memory primitives.
+- **Supply-Chain Security (Maximum Configuration):**
+  - Vendored everything possible: base model, security skills, analysis tools
+  - SBOM with cosign/Sigstore signing on every component
+  - Revocation routine runs every 4 hours (not nightly) -- checks for compromised dependencies, CVEs in tools, and revoked marketplace skills
+  - Minimum trust tier `verified-vendor` for any externally sourced component
+  - Fingerprint verification on base model checkpoints before loading
 
-## One-line takeaway
+- **Isolation (Maximum Configuration):**
+  - Firecracker micro-VM for all security analysis (exploit analysis, suspicious code review, malware sample examination)
+  - gVisor (application-level kernel) for less-sensitive but still-isolated operations (CVE triage, dependency scanning)
+  - Capability-based MAC (SELinux) on all cipher-sec processes
+  - Strict network egress allowlist: only CVE databases, threat intel feeds, client infrastructure (read-only), and required coordination services (Aegis-Ops, Argus). No arbitrary outbound internet.
+  - Per-engagement tenancy isolation: data from Client A's audit never touches data from Client B's audit
 
-**Cipher-Sec is the security-domain specialist that must be the most defended agent in the ecosystem — across four 90-day phases adopting the seven-layer stack with maximalist L5 Security (full 5-layer defense + adversarial-finetuned base + 3+ model verifier ensemble + micro-VM isolation + capability-based MAC + cryptographic chain-of-custody + two-person review for client data) and strongest L7 Compliance (SOC 2 + ISO 27001 + ISO 42001 + EU AI Act high-risk + industry-specific frameworks); the agent that finds vulnerabilities must not become one.**
+- **Memory Provenance (Maximum Configuration):**
+  - All memory entries tagged with classification: `PUBLIC`, `INTERNAL`, `CLIENT_CONFIDENTIAL`, `CLIENT_RESTRICTED`
+  - Cross-classification data flow is blocked by construction
+  - Memory redactor strips PII, credentials, and client-specific identifiers before any cross-engagement analysis
+  - Memory tier promotion (untrusted → trusted) requires explicit human approval
+
+- **Audit Log (Maximum Configuration):**
+  - Tamper-evident audit log in Sigstore transparency log (Rekor)
+  - Every security decision recorded with: timestamp, action, models involved, verifier verdicts, human approval (if applicable), and outcome
+  - Cryptographic chain-of-custody: each log entry hashes the previous entry; the chain is verifiable independently
+
+### L6 -- Operations (Security-Grade SRE)
+
+- **Observability** ([264](264-agent-observability-stack-2026.md)): Full OTel + HIR for every security operation. Security-event-specific spans. SIEM integration (Splunk/Elastic) for correlation with broader security operations center (SOC) data.
+- **Evaluation** ([265](265-agent-evaluation-2026.md)): Per-finding-type accuracy and false-positive rate. Eval against known-CVE corpus (does cipher-sec correctly classify and prioritize?). Adversarial-input robustness eval. STRIDE-threat-model completeness eval against human-authored baselines.
+- **Durability** ([266](266-agent-durability-and-idempotency.md)): LangGraph Postgres checkpointer. Idempotency keys on every external interaction. Saga pattern for multi-step audits.
+- **SRE** ([267](267-agent-sre.md)): SLOs: 99.9% availability for incident-response handoffs, < 15-minute response for P0 security incidents, false-positive rate < 5%, false-negative rate < 1% for known-vulnerability detection. Runbooks for: P0 compromise detected (immediate quarantine, kill switch, evidence preservation, incident-response team notification), false-positive flood, model hallucination on security findings, sandbox escape detection. On-call rotation includes a security engineer.
+
+### L7 -- Compliance (Strongest in Ecosystem)
+
+- **SOC 2 Type II:** Annual audit covering all five trust services criteria.
+- **ISO/IEC 27001:** Information Security Management System certification. Cipher-Sec's own controls must satisfy the standard it audits others against.
+- **ISO/IEC 42001:** AI Management System certification for the agent's decision-making processes.
+- **EU AI Act:** High-risk classification if used in critical-infrastructure security or as a component of high-risk AI systems. Conformity assessment evidence includes: adversarial robustness testing, accuracy metrics, verifier ensemble calibration data, and human-oversight procedures.
+- **Industry-specific:** PCI-DSS for financial-sector clients. HIPAA for healthcare-sector clients (BAA required for any systems handling PHI). FedRAMP for US-government clients.
+- **Audit trail with cryptographic chain-of-custody:** Every finding is signed with Sigstore and entered into the Rekor transparency log, making the audit trail independently verifiable by any third party.
+
+---
+
+## 3. Integration Patterns
+
+### 3.1 Aegis-Ops → Cipher-Sec (Security-Incident Handoff)
+```
+Aegis-Ops detects potential security incident → A2A: handoff to cipher-sec
+→ Cipher-Sec receives incident context (alerts, affected services, initial diagnostics)
+→ Runs incident-response workflow: triage → contain → investigate → remediate → postmortem
+→ Aegis-Ops continues feeding related alerts to cipher-sec during investigation
+→ Resolution returned to Aegis-Ops for documentation and closure
+```
+
+### 3.2 Cipher-Sec → Argus (Supply-Chain Intelligence)
+```
+Cipher-Sec discovers vulnerability in a marketplace skill → reports to Argus via A2A
+→ Argus initiates revocation → NATS: skill.revoked broadcast → all consumers roll back
+→ Cipher-Sec updates its SBOM and re-scans affected clients
+```
+
+---
+
+**One-line takeaway.** Cipher-Sec is the security-domain specialist agent that must be the most defended agent in the ecosystem -- its architecture layers adversarial-finetuned base models, a mandatory 3+ model-family verifier ensemble on all high-stakes findings, Firecracker micro-VM isolation for exploit analysis with seccomp filtering and time-bounded execution, capability-based MAC (SELinux) on all processes, cryptographic chain-of-custody (Sigstore transparency log) for every security finding, and the strongest compliance posture in the ecosystem (SOC 2 + ISO 27001 + ISO 42001 + EU AI Act high-risk + industry-specific frameworks); the agent that finds vulnerabilities must not become one, and its own security discipline must exceed every system it audits.

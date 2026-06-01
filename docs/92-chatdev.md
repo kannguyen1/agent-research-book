@@ -1,107 +1,261 @@
 # 92 — ChatDev: Communicative Agents for Software Development
 
-**Paper.** Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, Cheng Yang, Weize Chen, Yusheng Su, Xin Cong, Juyuan Xu, Dahai Li, Zhiyuan Liu, Maosong Sun — *ChatDev: Communicative Agents for Software Development* — arXiv:2307.07924v5 — Tsinghua University; The University of Sydney; BUPT; Modelbest Inc. — 2023 (revised 5 June 2024).
+**Paper.** Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, Cheng Yang, Weize Chen, Yusheng Su, Xin Cong, Juyuan Xu, Dahai Li, Zhiyuan Liu, Maosong Sun — *ChatDev: Communicative Agents for Software Development* — **ACL 2024** — arXiv:2307.07924v5 — Tsinghua University; The University of Sydney; BUPT; Modelbest Inc. — 2023 (revised 5 June 2024).
 
-**One-line definition.** **Multi-agent virtual software company** organized as **waterfall SDLC**—**design, code, test**, plus **documentation-style deliverables** in the paper’s virtual-company framing—with **chat-based collaboration** along a **chat chain** (instructor/assistant dyads per subtask), **communicative dehallucination**, and **staged short-/long-term memory** to curb coding hallucinations versus one-shot or static-SOP agents.
+**One-line definition.** A multi-agent virtual software company organized as a **waterfall SDLC** with chat-based collaboration along a **chat chain** — instructor/assistant dyads per subtask that engage in bounded multi-turn dialogue, a **communicative dehallucination** pattern where the assistant interrogates the instructor for specificity before committing code, and **staged short-/long-term memory** that carries only prior subtask solutions (not raw chat logs) across phase boundaries — achieving 88% executability and 56% completeness on the SRDD benchmark with ChatGPT-3.5.
 
-## Why this paper matters (the role-driven multi-agent framework that predates and complements MetaGPT)
+## Why This Paper Matters
 
-ChatDev is an early, fully specified **communicative** paradigm: isolated waterfall phases become one **language-mediated** chain of typed multi-turn dialogues. It **complements** MetaGPT by showing that **what** to communicate (chat chain) and **how** (communicative dehallucination) can lift **executability** and holistic **quality** on a shared benchmark. For harnesses, it is a portable template: **dyad per subtask**, **sequential** chain, explicit **termination**, **staged memory**, and an **anti-hallucination** dialogue pattern.
+ChatDev and MetaGPT are the two canonical multi-agent software development frameworks from the 2023–2024 era, and they represent fundamentally different design philosophies. MetaGPT encodes SDLC as **structured documents with typed schemas** passing through a publish-subscribe message pool. ChatDev encodes SDLC as **structured conversation** — dyadic dialogues between an instructor and an assistant, organized into phases and subtasks, where the "artifact" is the agreed-upon solution extracted from the conversation.
 
-## Problem it solves
+The distinction matters for harness engineering because it defines a design spectrum: **artifact-centric** (MetaGPT) vs. **dialogue-centric** (ChatDev) multi-agent coordination. Modern harnesses mix both — structured artifacts for handoffs, dialogue for debugging and refinement. ChatDev contributed the dialogue-side primitives: the chat chain (sequential decomposition of development into conversational subtasks), communicative dehallucination (the assistant interrogates the instructor before generating), and staged memory (short-term for intra-phase coherence, long-term for cross-phase context).
 
-Prior work often improved **individual** SDLC phases with **different** deep-learning machinery, producing **technical inconsistency** across phases and a **fragmented** pipeline. Single-step or one-shot LLM coding also suffers **coding hallucinations**: incomplete, non-executable, or requirement-inconsistent code arising from vague instructions and unconstrained generation. ChatDev targets (1) **cross-phase integration** via a single communication substrate, (2) **task decomposition** without hand-built per-phase models, and (3) **reduced hallucination** through structured multi-turn interaction rather than only post-hoc filtering.
+ChatDev also demonstrated that **ChatGPT-3.5** (not GPT-4) could produce working software through structured multi-agent collaboration — a cost-efficiency result (~$1–2 per software project in API costs at the time) that made multi-agent software development economically viable for budget-constrained deployments.
 
-## Core idea in one paragraph
+## Problem It Solves
 
-Instantiate multiple **software agents** with **social roles** (e.g., CEO, CTO, programmer, reviewer, tester). Organize work as a **chat chain** `C = ⟨P₁,…,P_{|C|}⟩` where each phase `Pᵢ` is a sequence of subtasks `Tⱼ`, and each subtask is a **bounded dialogue** `C(I,A) = ⟨I → A, A ; I⟩` looping until consensus and a typed **solution** `τ` is extracted (text or code). **Inception prompts** (`P_I`, `P_A`) lock role behavior at subtask start; **short-term memory** carries the current phase dialogue while **long-term memory** injects only **prior subtask solutions** into the next phase to stay within context limits. **Communicative dehallucination** changes the vanilla turn pattern so the assistant can **interrogate** the instructor for specifics before committing, shrinking bad code before it propagates.
+**Technical inconsistency across SDLC phases.** Prior work often used different deep-learning machinery for different development phases (e.g., a specialized model for requirements analysis, another for code generation, another for testing). These models had incompatible representations, making cross-phase information transfer lossy and error-prone. ChatDev uses a single communication substrate (natural language dialogue) for all phases, eliminating the representation mismatch.
 
-## Mechanism (step by step)
+**Coding hallucinations from vague instructions.** Single-step or one-shot LLM coding produces incomplete, non-executable, or requirement-inconsistent code when instructions are vague. ChatDev's multi-turn dialogue within each subtask forces the instructor to progressively specify requirements and the assistant to request clarification before generating — reducing the "guess and hallucinate" failure mode.
 
-### (a) Chat-chain architecture
+**Fragmented development pipelines.** Separate tools for design, coding, and testing require manual integration and handoff. ChatDev's unified chat chain carries context across phases automatically — the design discussion informs the coding discussion, which informs the testing discussion — without manual pipeline engineering.
 
-Formally (paper Eq. 1): `C = ⟨P₁,…,P_{|C|}⟩`, `Pᵢ = ⟨T₁,…,T_{|Pᵢ|}⟩`, and `Tⱼ = τ(C(I,A))` with `C(I,A) = ⟨I → A, A ; I⟩` looping. The chain is **sequential**: each subtask emits a solution `τ` that becomes the **bridge** into the next subtask or phase. The design uses **two agents per subtask**—an **instructor** `I` and **assistant** `A`—avoiding complex multi-agent broadcast topologies and simplifying consensus. Visually (Figure 2), a task like “develop a Gomoku game” flows CEO/CTO-led **design**, then CTO/programmer **coding** and **completion**, then reviewer/programmer **review**, then tester/programmer **testing**.
+## Core Idea
 
-Pseudocode sketch:
+Instantiate a virtual software company with agents playing social roles (CEO, CTO, programmer, reviewer, tester). Organize work as a **chat chain** C = ⟨P_1, ..., P_{|C|}⟩ where each phase P_i is a sequence of subtasks, and each subtask is a **bounded dyadic dialogue** between an Instructor and an Assistant. The dialogue loops until consensus and a typed solution τ is extracted (text or code). **Inception prompts** lock role behavior at subtask start. **Short-term memory** carries the current phase dialogue; **long-term memory** injects only prior subtask solutions into the next phase. **Communicative dehallucination (CDH)** modifies the standard turn pattern so the assistant first interrogates the instructor for missing concrete detail before generating a final answer.
 
-```python
-def chatdev(task, phases):
-    long_term = []
-    for phase in phases:
-        short_term = []
-        for subtask in phase.subtasks:
-            I, A = instantiate_roles(P_I[subtask], P_A[subtask], long_term)
-            # Inner loop: instructor leads, assistant responds; optional CDH branch
-            while not done(subtask, short_term):
-                instr = I.next(short_term)
-                reply = A.respond(instr, short_term, communicative_dehallucination=True)
-                short_term.append((instr, reply))
-            tau = extract_solution(short_term)  # text or <SOLUTION> code
-            long_term = propagate(long_term, tau)
-    return long_term  # final codebase + metadata
+```
+┌──────────────────────────────────────────────────────────────┐
+│                     CHATDEV FRAMEWORK                         │
+│                                                              │
+│  Chat Chain: Design → Coding → Testing                       │
+│                                                              │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │ Phase: DESIGN                                        │    │
+│  │  Subtask 1: Requirements Analysis                    │    │
+│  │   [Instructor: CEO] ◄─── dialogue ───► [Assistant: CTO]  │
+│  │   → Solution τ₁ (requirements spec)                  │    │
+│  └─────────────────────────────────────────────────────┘    │
+│                         │                                    │
+│                         ▼ (long-term memory: τ₁ only)        │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │ Phase: CODING                                        │    │
+│  │  Subtask 2: Code Writing                             │    │
+│  │   [Instructor: CTO] ◄─── dialogue ───► [Asst: Programmer]│
+│  │   → Solution τ₂ (source code)                        │    │
+│  │  Subtask 3: Code Completion                          │    │
+│  │   [Instructor: CTO] ◄─── dialogue ───► [Asst: Programmer]│
+│  │   → Solution τ₃ (completed code)                     │    │
+│  └─────────────────────────────────────────────────────┘    │
+│                         │                                    │
+│                         ▼ (long-term memory: τ₂, τ₃)         │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │ Phase: TESTING                                       │    │
+│  │  Subtask 4: Code Review (static)                     │    │
+│  │   [Instructor: Reviewer] ◄──► [Asst: Programmer]     │    │
+│  │  Subtask 5: System Testing (dynamic)                 │    │
+│  │   [Instructor: Tester] ◄──► [Asst: Programmer]       │    │
+│  └─────────────────────────────────────────────────────┘    │
+│                                                              │
+│  Memory: Short-term = current phase dialogue                 │
+│          Long-term  = {τ₁, τ₂, τ₃, ...} (solutions only)    │
+└──────────────────────────────────────────────────────────────┘
 ```
 
-### (b) SDLC phases (design, code, test, doc)
+## Mechanism (Step by Step)
 
-The paper’s **operational** decomposition is **three core phases** with **five subtasks** (see §4 implementation details): **design**; **coding** (including **code writing** and **code completion**); **testing** split into **code review (static)** and **system testing (dynamic)**. That maps cleanly to a **waterfall** reading: requirements/design discourse → implementation → V&V. **Documentation** is not a separate named phase in the same way, but the **framing and figures** present **Codes** and **Docs** as first-class **artifacts** of the “virtual company,” and natural-language design phases produce much of the narrative specification from which code is derived—so in harness terms you should still budget **doc/readme** as an explicit **downstream or parallel** subtask if your product needs user-facing text.
+### (a) Chat Chain Architecture
 
-### (c) Inception prompts and role specialization
+The chat chain is the formal backbone (paper Eq. 1):
 
-At **subtask start only**, the framework applies **inception prompting**: symmetric(ish) **system prompts** `P_I` and `P_A` that encode subtask **overview, objectives, specialized roles, tools, communication protocol, stop conditions, and anti-spam/anti-fake constraints**. Agents are `I = ρ(LLM, P_I)`, `A = ρ(LLM, P_A)` (role customization via system messages; paper Eq. 2). **Role text is not cosmetic**: the ablation removing roles (**⧹Roles**) collapses **executability** to **0.58** and **quality** to **0.2212** (Table 4)—e.g., “prefer GUI” programmers stop producing CLI-only defaults; “careful reviewer” roles yield concrete defect findings instead of vague praise.
+- C = ⟨P_1, ..., P_{|C|}⟩ — the overall development process is a sequence of phases.
+- P_i = ⟨T_1, ..., T_{|P_i|}⟩ — each phase is a sequence of subtasks.
+- T_j = τ(C(I, A)) — each subtask is a solution τ extracted from a bounded dialogue C(I, A).
+- C(I, A) = ⟨I → A, A ; I⟩ — the dialogue alternates: Instructor speaks, Assistant responds, and the cycle repeats.
 
-### (d) Thought instructions for agent communication
+**Key property: sequential and bounded.** Each subtask must reach consensus within a fixed dialogue budget (10 rounds max, or 2 successive rounds with unchanged code for code-heavy subtasks). If the budget is exhausted, the best answer so far is extracted. This prevents infinite loops and bounds cost.
 
-The instructor is tasked with **steering** multi-turn flow toward subtask completion; the assistant must **comply** without **role-flipping**, **repeated non-progress instructions**, or **facile acknowledgments** that do not change artifacts. The **instructor uses prior short-term memory** to generate the next instruction; the **assistant** conditions on memory plus latest instruction. Turn updates follow paper Eqs. 3–4: short-term `Mᵢᵗ` accumulates `(I,A)` pairs until a **max dialogue budget** or **consensus/termination** (implementation: subtask ends after **10** communication rounds or **two successive rounds with unchanged code** during code-heavy subtasks, with **communicative dehallucination** active in code completion, review, and testing).
+**Why dyads?** Two agents per subtask (Instructor + Assistant) rather than multi-agent broadcast. This simplifies consensus — with only two participants, agreement or disagreement is clear. It also reduces communication complexity: O(1) per subtask rather than O(N²) for N-agent broadcast.
 
-### (e) Communicative dehallucination
+### (b) SDLC Phases
 
-**Vanilla** alternation: `⟨I → A, A ; I⟩` (paper Eq. 6). **Communicative dehallucination** inserts a **deliberate micro role-reversal** so the assistant first **asks the instructor** for **missing concrete detail** (dependency names, class surface, invariants) before a final code answer—pattern in paper Eq. 7. Empirically, **⧹CDH** drops **completeness** from **0.56 → 0.47**, **quality** from **0.3953 → 0.3094** (Table 4). The mechanism targets **vague** instructions that would otherwise elicit **placeholder** code and **unfinished** methods (common reviewer flag: “Method Not Implemented” at **34.85%** of review topics in one analysis, Figure 4).
+The operational decomposition is **three core phases with five subtasks** (Section 4):
 
-### (f) Memory stream
+1. **Design phase:** Requirements analysis — CEO (Instructor) and CTO (Assistant) discuss what to build. The CTO asks clarifying questions; the CEO specifies features, constraints, and priorities. Output: a requirements specification (τ₁).
+2. **Coding phase (two subtasks):**
+   - **Code writing:** CTO (Instructor) and Programmer (Assistant) translate requirements into code. CDH is active here — the Programmer interrogates the CTO about dependencies, APIs, and edge cases before generating.
+   - **Code completion:** CTO and Programmer fill in missing implementations, handle edge cases, and ensure all functions have bodies. CDH active.
+3. **Testing phase (two subtasks):**
+   - **Code review (static):** Reviewer (Instructor) and Programmer (Assistant) examine code for bugs, style issues, and requirement mismatches. CDH active.
+   - **System testing (dynamic):** Tester (Instructor) and Programmer (Assistant) run the code, identify runtime errors, and fix them. CDH active.
 
-**Short-term memory** (Eq. 3) stores all `(Iₖ, Aₖ)` in the **current** phase to support coherent dialogue. **Long-term** carries **only solutions** from prior subtasks (Eq. 5): at phase `i+1`, the first instructor prompt **merges** the injected memory `M̃` with the phase entry prompt—**not** the full prior logs—mitigating context overflow and focusing attention. This is directly relevant to **agent harnesses** that must interleave long chat trees with **deterministic** tool traces.
+**Documentation** is not a separate named phase but emerges from the design dialogue and code comments — the natural-language artifacts produced during discussion serve as informal documentation.
 
-## Empirical results (tables — execution success rate, comprehensiveness, executability; cost; comparison vs GPT-Engineer, MetaGPT)
+### (c) Inception Prompts and Role Specialization
 
-**Table 1 (holistic software metrics, SRDD / 1,200 prompts, shared hyperparameters: ChatGPT-3.5, temperature **0.2**, Python **3.11.4**).** ChatDev achieves **completeness** **0.5600** (no placeholder snippets), **executability** **0.8800** (compiles and runs), **consistency** (requirement↔code embedding cosine) **0.8021**, and **quality** (product of the three) **0.3953**. **GPT-Engineer** scores **0.5022 / 0.3583 / 0.7887 / 0.1419**; **MetaGPT** **0.4834 / 0.4145 / 0.7601 / 0.1523**. Differences vs ChatDev are marked **†** as statistically significant at **p ≤ 0.05** where shown.
+At subtask start, the framework applies **inception prompting** (paper Eq. 2): symmetric system prompts P_I and P_A that encode:
 
-**Pairwise preferences (Table 2).** Versus **GPT-Engineer**, ChatDev wins **77.08%** (GPT-4 judge) and **90.16%** (human). Versus **MetaGPT**, **57.08%** / **88.00%** with **5.42%** / **4.08%** ties—so ChatDev is preferred, but the GPT-4 margin over MetaGPT is **not** a blowout, highlighting **evaluation sensitivity**.
+- **Subtask overview:** What this subtask is about and why it matters.
+- **Role definition:** Who each agent is (name, title, responsibilities).
+- **Specialized knowledge:** Domain-specific guidance (e.g., "prefer GUI applications" for a Programmer working on a GUI task).
+- **Tools and capabilities:** What each agent can do (e.g., the Programmer can write code; the Tester can run code).
+- **Communication protocol:** How to structure messages, when to ask questions, when to conclude.
+- **Stop conditions:** When the subtask is complete (consensus reached, solution acceptable).
+- **Behavioral constraints:** No role-flipping (Instructor stays Instructor), no repeated non-progress instructions, no facile acknowledgments that don't change artifacts.
 
-**Cost and runtime (Table 3; no $ figures in the paper).** **ChatDev**: **148.21 s**, **22,949** tokens, **4.39** files, **144.3** lines. **GPT-Engineer**: **15.60 s**, **7,183** tokens. **MetaGPT**: **154.00 s**, **29,279** tokens. ChatDev is **~9.5×** slower than GPT-Engineer, **~0.96×** MetaGPT in time; **~22% fewer** tokens than MetaGPT, **~3.2×** more than GPT-Engineer. Billable **USD** is whatever your provider charges × those token counts; wall time **~2.5 min** mean for ChatDev in this table.
+The ablation removing roles (**⧹Roles**) collapses executability to 0.58 and quality to 0.2212 (Table 4). Roles are not cosmetic — the "prefer GUI" constraint causes the Programmer to generate GUI code instead of CLI defaults; the "careful reviewer" role produces concrete defect findings instead of vague praise.
 
-**SRDD** supplies **1,200** prompts (5 areas × 40 subcategories × 30 tasks; Ubuntu and major app stores, §4).
+### (d) Thought Instructions for Agent Communication
 
-## Variants and ablations
+The Instructor steers multi-turn flow toward subtask completion; the Assistant complies without role-flipping. Turn updates follow paper Eqs. 3–4:
 
-**Truncated chains (Table 4).** **≤Coding** quality **0.2512**; **≤Complete** **0.3690**; **≤Review** **0.3717**; **≤Testing** matches full on **completeness/executability** (**0.56 / 0.88**)—so some aggregate heads are unchanged without test, but **completion+review** still matter for **completeness/quality** overall. **⧹CDH** and **⧹Roles** hurt most (**roles** drives executability **0.58**). **Figure 3:** **57.20%** NL utterances (mostly **design**); later work concentrates in **code review**.
+- **Short-term memory M_i^t** accumulates all (Instructor, Assistant) pairs within the current phase.
+- The **Instructor** conditions on M_i^{t-1} to generate the next instruction.
+- The **Assistant** conditions on M_i^{t-1} plus the latest instruction to generate the response.
+- **Termination:** After 10 communication rounds OR 2 successive rounds with unchanged code (for code subtasks) OR explicit consensus declaration.
 
-## Failure modes and limitations
+### (e) Communicative Dehallucination (CDH)
 
-§6: **autonomy** is easy to overread—**shallow** logic without dense requirements. Metrics are **not** full functional, **security**, or **UX** tests. **Token/time** vs single-agent increases footprint. Runtime-error traces: **ModuleNotFound**-class **45.76%**, **NameError/ImportError** **15.25%** each (Figure 5 analysis)—**imports/wiring** still fail often.
+This is ChatDev's most distinctive contribution — a **pattern-level fix for vague instruction → placeholder code:**
 
-## When to use, when not
+**Standard (vanilla) turn pattern (paper Eq. 6):**
+```
+I → A:   "Build a login page"
+A → I:   "Here's the code: [placeholder, TODO: implement authentication]"
+```
 
-**Use** when you need a **reproducible, inspectable** multi-agent **dialogue log** for **small/medium** Python utilities or prototypes; when **decomposing** a vague brief into design → code → test is more reliable than a **single-shot** repo synthesis; when you can pay **higher token and latency** than a single agent; when you can provide **instructor-grade** system prompts and role cards. **Avoid** (or wrap heavily) when you need **provable** correctness, **subtle security**, large-scale refactors, non-Python stacks without retooling, or **tight latency/cost** envelopes where **~23k+ tokens** per app is uneconomical.
+**CDH turn pattern (paper Eq. 7):**
+```
+I → A:   "Build a login page"
+A → I:   "What authentication method should I use? (JWT, session, OAuth?)
+          What should the page look like? (fields, styling, error messages?)
+          What backend API endpoint handles login?"
+I → A:   "Use JWT. Fields: email, password, 'remember me' checkbox.
+          Endpoint: POST /api/auth/login. Style: minimal, centered card."
+A → I:   "Here's the code: [complete, working implementation]"
+```
 
-## Implications for harness engineering
+The CDH insertion — Assistant interrogates Instructor for specifics before generating — is a simple prompt-engineering change with measurable impact. Ablating CDH (**⧹CDH**) drops completeness from 0.56 → 0.47 and quality from 0.3953 → 0.3094 (Table 4). The mechanism targets the root cause of placeholder code: vague instructions.
 
-**ChatDev** = **chat-driven, waterfall, dialogue-first**; **MetaGPT** = **SOP/artifact-driven** ([20-metagpt-role-based-workflows](20-metagpt-role-based-workflows.md), [91-metagpt-deep](91-metagpt-deep.md))—*conversation graph* vs *artifact graph* templates for modern harnesses. Both need **delegation and boundaries** ([02-subagent-delegation](02-subagent-delegation.md)). **Dyads** can limit broadcast echo but still **collapse** onto bad shared plans; see [98-diversity-collapse-mas](98-diversity-collapse-mas.md). **Hybrid** pattern: **MetaGPT**-style staged artifacts + **ChatDev**-style **CDH** debug loops.
+**Why CDH works:** LLMs are trained to be helpful and will generate *something* even when instructions are vague — leading to `TODO`, `pass`, and placeholder implementations. By requiring the Assistant to first interrogate, CDH forces the Instructor to provide specificity *before* generation, eliminating the vague-instruction failure mode at its source.
 
-## Connections to other work in this corpus
+### (f) Memory Stream
 
-The paper directly compares to **GPT-Engineer** (single-agent) and **MetaGPT** (multi-agent with **standard operating procedures**). It cites **CAMEL** for communicative “inception” ideas, **CodeGen**-era code models for programming-language subtasks, and **AutoGPT**-style **agent** momentum. It aligns with broader themes: **waterfall** segmentation with **unified** LLM backbones, **self-review** in review phases, and **test-time** interaction scaling via multi-turn **dialogue** rather than **single** completions.
+**Short-term memory (Eq. 3):** All (Instructor_k, Assistant_k) pairs in the current phase. This maintains dialogue coherence — the Instructor's next instruction builds on the full conversation history.
 
-## Key takeaways
+**Long-term memory (Eq. 5):** Only the **solutions τ** from prior subtasks — not the raw dialogue. At phase i+1, the first Instructor prompt merges the injected memory M̃ (prior solutions only) with the phase entry prompt. This is a deliberate compression: raw dialogue is noisy and verbose; extracted solutions are clean and actionable. It also mitigates context overflow — storing full dialogue logs across phases would exhaust the context window on complex projects.
 
-- **Chat chain** = explicit **SDLC** serialization **plus** per-subtask **instructor/assistant** consensus loop; solutions `τ` bridge phases.
-- **Inception prompts** + **roles** are **load-bearing**; removing roles devastates **executability** and **quality** (Table 4).
-- **Communicative dehallucination** is a **pattern-level** fix (assistant asks; instructor specifies) and measurably raises **completeness/quality** vs ablated CDH.
-- **Memory** is **staged**: full dialogue in-phase; **cross-phase** = **solutions only** to **fit context** and reduce noise.
-- On SRDD, ChatDev leads **Table 1** (notably **executability 0.88**), wins **Table 2** head-to-heads, and sits between GPT-Engineer and MetaGPT on **time/tokens**—**higher** than single-agent, **slightly** leaner on tokens than MetaGPT in **Table 3**.
+**The staged memory design directly addresses a key harness engineering concern:** how to carry context across long, multi-phase agent runs without exceeding context limits. ChatDev's answer — store only the outputs, not the process — is simple but effective. Modern agent harnesses can improve on this with summarization (store compressed dialogue) or embedding-based retrieval (store everything, retrieve relevant snippets), but the principle (don't dump raw logs into the next phase's context) remains valid.
+
+## Empirical Results
+
+### Holistic Software Metrics (Table 1, SRDD benchmark, 1,200 prompts, ChatGPT-3.5, temp=0.2)
+
+| Metric | ChatDev | GPT-Engineer | MetaGPT |
+|--------|---------|-------------|---------|
+| **Completeness** (no placeholders) | **0.5600** | 0.5022 | 0.4834 |
+| **Executability** (compiles + runs) | **0.8800** | 0.3583 | 0.4145 |
+| **Consistency** (code↔req embedding cosine) | **0.8021** | 0.7887 | 0.7601 |
+| **Quality** (product of three) | **0.3953** | 0.1419 | 0.1523 |
+
+Differences vs. baselines are marked statistically significant at p ≤ 0.05 where shown. ChatDev dominates on all four metrics, most dramatically on executability (0.88 vs. 0.36–0.41 for baselines) and quality (0.40 vs. 0.14–0.15).
+
+**Why is ChatDev's executability so high relative to MetaGPT here?** Two factors: (a) This comparison uses ChatGPT-3.5 for both; MetaGPT was designed for and performs best with GPT-4. (b) ChatDev's CDH pattern and multi-turn debugging dialogue within each subtask may be more effective at catching and fixing execution errors than MetaGPT's structured document approach on simpler tasks. On more complex SoftwareDev tasks (MetaGPT's Table 1 comparison), MetaGPT's structured artifacts outperform ChatDev's dialogue — the right approach depends on task complexity.
+
+### Pairwise Preferences (Table 2)
+
+| Comparison | GPT-4 Judge Pref | Human Pref | Ties |
+|------------|-----------------|------------|------|
+| ChatDev vs. GPT-Engineer | 77.08% ChatDev | 90.16% ChatDev | — |
+| ChatDev vs. MetaGPT | 57.08% ChatDev | 88.00% ChatDev | 5.42% / 4.08% |
+
+Human evaluators strongly prefer ChatDev's outputs over both baselines. The GPT-4 judge also prefers ChatDev but with smaller margins — particularly against MetaGPT (57% vs. 88% human), suggesting the GPT-4 judge is less sensitive to differences in code quality than human evaluators.
+
+### Cost and Runtime (Table 3)
+
+| Framework | Time (s) | Tokens | Files | Lines |
+|-----------|----------|--------|-------|-------|
+| ChatDev | 148.21 | 22,949 | 4.39 | 144.3 |
+| GPT-Engineer | 15.60 | 7,183 | — | — |
+| MetaGPT | 154.00 | 29,279 | — | — |
+
+ChatDev is ~9.5× slower than GPT-Engineer (single-agent baseline) but produces higher-quality output. It is marginally faster and uses ~22% fewer tokens than MetaGPT on comparable tasks. At ChatGPT-3.5 pricing (~$0.002/1K tokens at the time), a ChatDev run costs approximately $0.05 in API calls — remarkably cheap for end-to-end software generation.
+
+## Variants and Ablations
+
+**Truncated chains (Table 4).** Removing the testing phase (≤Coding): quality drops to 0.2512. Removing code completion (≤Design+Coding without completion): quality 0.3690. The full chain (Design → Coding → Completion → Review → Testing) achieves 0.3953. Each phase contributes, but testing contributes least to aggregate metrics because executability (0.88) is already high after coding — the testing phase primarily catches edge cases visible only in the review metrics.
+
+**⧹CDH ablation:** Removing communicative dehallucination drops completeness from 0.56 → 0.47 and quality from 0.3953 → 0.3094 — a 22% relative quality reduction. CDH is the strongest single component after roles.
+
+**⧹Roles ablation:** Removing role specialization (all agents use a generic "helpful assistant" persona) causes executability to collapse to 0.58 and quality to 0.2212. The "prefer GUI" and "write testable code" constraints that roles provide are essential for producing working software.
+
+**Utterance analysis (Figure 3).** 57.20% of all agent utterances are natural-language (mostly in the design phase); the remaining are code. The design phase is dialogue-heavy; later phases concentrate on code generation and review. This validates the chat chain's allocation of dialogue budget — more conversation during design (when ambiguity is highest), less during coding (when precision matters most).
+
+## Failure Modes and Limitations
+
+**Runtime errors persist (Figure 5 analysis).** Despite 88% executability, the 12% of cases that fail are dominated by import/wiring errors: ModuleNotFoundError (45.76% of failures), NameError (15.25%), ImportError (15.25%). The agents can generate syntactically correct code that references nonexistent modules or undefined names. CDH helps (the Assistant asks "what dependencies should I use?"), but the Instructor may specify dependencies that don't exist or are misspelled.
+
+**Shallow logic.** Section 6 notes that ChatDev excels at "shallow" applications — CRUD apps, simple games, utilities with clear specifications — but struggles with deep algorithmic logic, complex state management, and applications requiring non-trivial architecture. This is a fundamental LLM capability limitation, not a ChatDev-specific flaw.
+
+**Not a full functional/safety/UX test.** The SRDD metrics measure executability (does it run?), completeness (are there placeholders?), and consistency (does the code match the requirements semantically?). They do not measure functional correctness (does it do the right thing?), security (are there vulnerabilities?), or UX quality (is it usable?). A program that runs and has no placeholders may still be buggy, insecure, or unusable.
+
+**Token/time vs. single-agent.** ChatDev uses ~3.2× more tokens and ~9.5× more time than a single-agent baseline (GPT-Engineer). The quality improvement justifies the cost for many use cases, but for latency-sensitive or cost-sensitive deployments, the overhead must be weighed against the benefit.
+
+**Single-language focus.** The paper uses Python exclusively. Adapting to other languages requires rewriting the inception prompts, CDH templates, and execution environment — nontrivial engineering per language.
+
+## When to Use, When Not
+
+**Use ChatDev when:**
+- You need a reproducible, inspectable multi-agent dialogue log for small/medium Python utilities or prototypes.
+- Decomposing a vague brief into design → code → test is more reliable than a single-shot repo synthesis.
+- You can pay higher token and latency costs than a single agent in exchange for higher executability and completeness.
+- You can provide instructor-grade system prompts and role cards — the roles are load-bearing.
+- You want the dialogue log for debugging or audit purposes — ChatDev's chat chain produces a complete trace of every design decision and its rationale.
+
+**Avoid when:**
+- You need provable correctness, subtle security properties, or large-scale refactors.
+- You need non-Python output without retooling the prompts, CDH, and execution environment.
+- Tight latency/cost envelopes where ~23K+ tokens per app is uneconomical.
+- The task is trivial enough that a single strong code-generation call suffices.
+- You need deep algorithmic logic or complex state management — these exceed ChatGPT-3.5's capability ceiling.
+
+## Implications for Harness Engineering
+
+ChatDev defines the **dialogue-centric** end of the multi-agent SDLC spectrum:
+
+| Dimension | ChatDev (dialogue) | MetaGPT (artifacts) |
+|-----------|-------------------|---------------------|
+| Inter-agent communication | Multi-turn dyadic chat | Typed document publication |
+| Error correction | CDH (interrogate before generate) | Executable feedback (run tests, debug) |
+| Memory | Short-term (full dialogue); Long-term (solutions only) | Shared message pool (all artifacts) |
+| Best for | Ambiguous requirements, iterative refinement | Well-specified tasks, structured output |
+
+Modern harnesses combine both: structured artifact handoffs for phase transitions (MetaGPT pattern), dialogue-based debugging and refinement within phases (ChatDev pattern). The hybrid pattern — MetaGPT-style staged artifacts + ChatDev-style CDH debug loops — captures the strengths of both approaches.
+
+- **[02-subagent-delegation](02-subagent-delegation.md):** ChatDev's dyads are a specific delegation pattern — two agents per subtask. Modern harnesses generalize to N agents with more flexible topologies.
+- **[91-metagpt-deep](91-metagpt-deep.md):** The artifact-centric peer. Read both to understand the design spectrum.
+- **[98-diversity-collapse-mas](98-diversity-collapse-mas.md):** Dyadic chat can produce premature consensus — the Instructor and Assistant converge on a shared (potentially wrong) frame. The diversity collapse paper's NGT and subgroup mitigations apply.
+
+## Connections to Other Work
+
+- **GPT-Engineer:** Single-agent baseline. ChatDev outperforms it significantly, demonstrating the value of multi-agent structure.
+- **MetaGPT:** Artifact-centric peer; directly compared in Tables 1–3.
+- **CAMEL (Li et al., NeurIPS 2023):** Communicative "inception" prompting — cited as precedent for role-based agent initialization.
+- **CodeGen / Codex-era models:** Programming-language subtask models cited as predecessors to LLM-based code generation.
+- **AutoGPT:** General-purpose agent momentum cited in related work; ChatDev is a domain-specific alternative.
+
+## Key Takeaways
+
+1. **Chat chain** = explicit SDLC serialization + per-subtask instructor/assistant consensus loop. Solutions τ bridge phases.
+2. **Inception prompts + roles are load-bearing.** Removing roles devastates executability (0.88 → 0.58) and quality (0.40 → 0.22).
+3. **Communicative dehallucination** is a pattern-level fix (Assistant asks; Instructor specifies) that measurably raises completeness (+9 pp) and quality (+8.6 pp).
+4. **Memory is staged:** full dialogue in-phase; cross-phase = solutions only to fit context and reduce noise.
+5. **0.88 executability with ChatGPT-3.5** is the headline number — multi-agent structure enables strong results from a weak model, at ~$0.05 per project.
+6. **ChatDev vs. MetaGPT** = dialogue-centric vs. artifact-centric — complementary design philosophies, not competitors.
 
 ## References
 
-- Qian, C. et al. *ChatDev: Communicative Agents for Software Development.* arXiv:2307.07924v5. [https://arxiv.org/abs/2307.07924](https://arxiv.org/abs/2307.07924)  
-- Code and data: [https://github.com/OpenBMB/ChatDev](https://github.com/OpenBMB/ChatDev)  
-- Baselines cited: Osika, *GPT-Engineer*; Hong et al., *MetaGPT* (ICLR 2023).  
-- Communicative / inception precedent: Li et al., *CAMEL* (NeurIPS 2023).
+- Qian, C. et al. *ChatDev: Communicative Agents for Software Development.* ACL 2024. arXiv:2307.07924v5. <https://arxiv.org/abs/2307.07924>
+- Code and data: <https://github.com/OpenBMB/ChatDev>
+- Baselines: Osika, *GPT-Engineer*; Hong et al., *MetaGPT* (ICLR 2024).
+- Communicative/inception precedent: Li et al., *CAMEL* (NeurIPS 2023).

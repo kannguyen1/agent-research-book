@@ -211,6 +211,7 @@ The frontier is maintained per-environment (Polaris, Lyra, OpenClaw, etc.) — d
 The full picture, layered on Vol. 1's L1/L2/L3 stack and Vol. 2's substrate:
 
 ```mermaid
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#8b5cf6', 'primaryTextColor': '#e2e8f0', 'primaryBorderColor': '#a78bfa', 'lineColor': '#94a3b8', 'secondaryColor': '#1e293b', 'tertiaryColor': '#0d1117', 'background': '#0d1117', 'mainBkg': '#1e293b', 'nodeBorder': '#a78bfa', 'clusterBkg': '#1e293b', 'clusterBorder': '#8b5cf6', 'titleColor': '#c084fc', 'edgeLabelBackground': '#1e293b' }}%%
 flowchart TB
     subgraph Catalog [Argus catalog as a typed knowledge graph]
         T1[Regular Talents<br/>K1/K2/K3/K4]

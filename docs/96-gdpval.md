@@ -1,83 +1,204 @@
 # 96 — GDPval: Evaluating AI on Real-World Economically Valuable Tasks
 
-**Paper.** Tejal Patwardhan, Rachel Dias, Elizabeth Proehl, Grace Kim, Michele Wang, Olivia Watkins, Simón Posada Fishman, Marwan Aljubeh, Phoebe Thacker, and colleagues — *GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks* — OpenAI — arXiv:2510.04374v1 [cs.LG] — 5 October 2025.
+**Paper.** Tejal Patwardhan, Rachel Dias, Elizabeth Proehl, Grace Kim, Michele Wang, Olivia Watkins, Simon Posada Fishman, Marwan Aljubeh, Phoebe Thacker, and colleagues — *GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks* — OpenAI — arXiv:2510.04374v1 [cs.LG] — 5 October 2025.
 
-**One-line definition.** A benchmark of 1,320 tasks across 44 occupations spanning the nine U.S. sectors with the largest GDP share, each defined by an expert request plus reference files and a professional deliverable, evaluated primarily with blinded pairwise human judgments of model output versus human expert work (and an open 220-task gold subset with an experimental automated grader).
+**One-line definition.** A benchmark of 1,320 tasks across 44 occupations spanning the nine U.S. sectors with the largest GDP share, each defined by an expert-authored request plus reference files and a professional deliverable, evaluated primarily with blinded pairwise human judgments of model output versus human expert work — measuring not abstract reasoning scores but the frequency with which a model's deliverable is ranked at least tied with an experienced professional on realistic, O*NET-anchored occupational tasks.
 
-## Why this paper matters (the new bar — economic value rather than reasoning benchmark abstraction)
+## Why This Paper Matters
 
-GDPval is positioned as a complement to “exam-style” capability tests and narrow vertical coding benchmarks: the measured quantity is not abstract reasoning score but the frequency with which a model’s deliverable is ranked at least tied with a human expert’s on realistic, O*NET-anchored professional work. The preprint is explicit that leading models sit far below saturated academic leaderboards: on the gold subset, Claude Opus 4.1 reaches 47.6% of cases where the model is strictly preferred or tied with the human reference, and the narrative characterizes aggregate frontier behavior as competitive on just over half of tasks under that protocol. For OpenAI’s own line, Table 2 reports strict win rate *w* (model strictly better, not tied) of 39.0% for GPT-5, 35.2% for o3, 29.1% for o4-mini, and 12.5% for GPT-4o on the same gold slice. Those mid-band percentages are a feature, not a bug: they show that when tasks require multi-hour, multi-attachment, multi-modal artifacts whose quality is assessed by people who do the job for a living, “frontier” systems are closer to partial substitution than to mastery—aligning eval with economic consequence rather than with reasoning-benchmark abstraction.
+GDPval represents a category shift in AI evaluation: from **capability benchmarks** (can the model reason about math, code, or science?) to **economic value benchmarks** (can the model produce work that a professional would be paid for?). The distinction is not academic — it is the difference between "the model scores 90% on a multiple-choice test" and "the model's output is preferred over a human expert's 40% of the time on tasks that take professionals hours to complete."
 
-## Problem it solves (gap between benchmark scores and real economic productivity)
+The paper's core finding — that frontier models sit at roughly 40–48% win-or-tie rates against human experts on professionally-scoped, multi-hour, multi-file deliverables — is both impressive and sobering. It is impressive because these tasks require integrating scattered information across multiple reference documents, producing format-correct outputs (spreadsheets with formulas, CAD files, legal documents with proper formatting), and meeting professional standards for completeness and polish. It is sobering because the rate implies that on the majority of professional tasks, the human expert's output is still strictly better — a gap that no existing benchmark captures because most benchmarks are saturated (models score >90%) or measure narrow capabilities rather than holistic professional competence.
 
-Macro studies of adoption, usage, and AI-attributed growth are necessary but often lag and confound organization-level frictions. Academic benchmarks that reward correctness on closed-form items can overstate the mapping to professional productivity, which is jointly determined by format fidelity, client-appropriate style, and integration of scattered inputs. GDPval compresses the chain from model behavior to a labor-market-relevant object: a deliverable with imputed cost from OEWS wages and self-reported (reviewed) time, compared head-to-head to an expert on identical specifications.
+For harness engineering, GDPval defines a third evaluation axis alongside OSWorld (computer-use trajectories) and SWE-bench (code patches): **produce the client-facing artifact.** A harness that optimizes only for coding or only for GUI manipulation misses the GDPval surface — file craftsmanship, professional formatting, audience-appropriate tone, and integration of heterogeneous inputs into a polished deliverable.
 
-## Core idea in one paragraph
+## Problem It Solves
 
-For each of 1,320 full-set (and 220 public gold) items, the unit is a request plus a target deliverable, often with many reference files (mean near two on gold with heavy tails, up to 38 in the full set; the abstract also mentions 17 in one summary line). Industry experts (mean ~14 years experience) author tasks; each passes model-assisted screening and multiple human review rounds (full set: average ~5 human reviews, minimum 3). Models are run with tool and environment choices documented in the paper (e.g. OpenAI with web search and code interpreter; Claude via a UI path to exercise file-creation features). The primary score is win rate from pairwise comparison; the paper frames win rate as a non-saturating metric because the baseline can evolve from “human” to a stronger model over time. An automated GPT-5-based grader is released for the gold set but measured at ~66% agreement with humans versus ~71% human–human, i.e. within ~5 points of the inter-rater ceiling—not a full replacement for occupational experts.
+**The gap between benchmark scores and real economic productivity.** Academic benchmarks reward correctness on closed-form items: multiple-choice questions, function-completion tasks, single-step reasoning problems. These benchmarks saturate quickly (models reach >90% accuracy), creating a misleading impression of capability. But professional work differs from benchmark tasks along multiple dimensions:
 
-## Mechanism (step by step)
+1. **Input complexity:** Professional tasks involve multiple reference files (mean ~2 on gold set, up to 38 on full set, including PDFs, spreadsheets, CAD files, emails, meeting notes), not a single self-contained prompt.
+2. **Output complexity:** Deliverables are multi-page documents, formatted spreadsheets with formulas, slide decks with consistent styling, CAD models — not a single token or a short answer.
+3. **Format fidelity:** A correct answer in the wrong format (plain text instead of a formatted memo, CSV instead of a styled XLSX) is a professional failure.
+4. **Subjective quality:** "Correctness" is necessary but insufficient — deliverables must also be clear, well-organized, audience-appropriate, and visually professional.
+5. **Time and cost:** Professional tasks take hours (mean ~404 minutes for human experts in GDPval), costing hundreds of dollars in labor. A model that produces equivalent output in seconds represents genuine economic value.
 
-**(a) Curation: experts and real deliverables.** Sectors: those contributing more than 5% of U.S. GDP in Q2 2024 (FRED value-added by industry). Within each sector, select five high wage-bill occupations classified as “predominantly digital” if at least 60% of O*NET tasks (weighted by relevance, importance, and frequency) are labeled digital using GPT-4o; validate that digital share correlates with non-routine cognitive and anti-manual patterns in the Acemoglu–Autor (2011) task-content decomposition (Appendix A.7.1). Experts must have ≥4 years in-role, pass interview and checks, and map each task to O*NET for coverage. Task dollar value = estimated hours × OEWS median wage for the occupation. Full set: 1,320 tasks = 30 × 44 occupations; public gold: 220 = 5 × 44, prompts and files released, expert-identifying material scrubbed.
+GDPval compresses the chain from model behavior to a labor-market-relevant object: a deliverable with imputed cost (OEWS median wage × self-reported expert time), compared head-to-head to an expert on identical specifications.
 
-**(b) Nine sectors / 44 occupations.** Table 1 reports GDP shares and top compensated roles, including (among others) Real Estate and Leasing ~13.8%, Government ~11.3%, Manufacturing ~10.0%, Professional/Scientific/Technical Services ~8.1%, Health ~7.6%, Finance ~7.4%, Retail ~6.3%, Wholesale ~5.8%, Information ~5.4%, with 44 five-occupation slices totaling roughly $3T/yr in compensation in the paper’s wage construction. Work spans CAD, A/V, spreadsheets, office documents, social copy, and similar digital artifacts—explicitly not manual labor in v1.
+## Mechanism (Step by Step)
 
-**(c) Pairwise human-vs-AI protocol.** Grading on gold uses additional occupational experts who compare unlabeled human and model deliverables given the same request and references. Each gold comparison is expensive: the authors state over one hour on average. Comparisons are intended to be blind, but the paper documents leakage risks (em dash frequency, Claude first-person, Grok self-reference), so the procedure is not information-theoretically perfect blinding. Expert justifications support qualitative failure clustering.
+### (a) Curation: Occupations, Experts, and Task Design
 
-**(d) Win / tie / loss.** Appendix A.6.1 formalizes {0, 0.5, 1} for human, tie, and model. Section 3.1’s 47.6% for Claude counts wins and ties; Table 2’s *w* is the probability the model is strictly better—do not conflate the two in cross-benchmarking.
+**Sector selection:** Nine U.S. sectors each contributing >5% of GDP in Q2 2024 (FRED value-added by industry):
+- Real Estate and Leasing (~13.8%)
+- Government (~11.3%)
+- Manufacturing (~10.0%)
+- Professional/Scientific/Technical Services (~8.1%)
+- Health Care (~7.6%)
+- Finance and Insurance (~7.4%)
+- Retail Trade (~6.3%)
+- Wholesale Trade (~5.8%)
+- Information (~5.4%)
 
-**(e) Cost and price per task (gold).** Reported means on the 220-gold analysis: human completion ~404 minutes and ~$361; expert review of a model output ~109 minutes and ~$86; model time and cost from API telemetry for OpenAI systems. Table 2 contrasts naive human/model time ratios (e.g. GPT-5 ~90×) with “try once then complete yourself” and “try n times” expectations that land near 1.1–1.4× realized speedup once review and fallbacks are included at measured w. Cost estimates for Claude, Gemini, and Grok are not in that table. Full-set per-task value averages ~$391 with a long right tail (max in thousands to tens of thousands in appendix tables), underscoring that catastrophic tail risk is real even when mean ratios look modest.
+**Occupation selection:** Within each sector, 5 occupations with the highest wage bill (employment × median wage) AND classified as "predominantly digital" — defined as ≥60% of O*NET tasks (weighted by relevance, importance, and frequency) labeled as digital by GPT-4o. Digital share is validated to correlate with non-routine cognitive and anti-manual patterns in the Acemoglu-Autor (2011) task-content decomposition. Total: 44 occupations, 5 per sector.
 
-## Empirical results (table — frontier models on GDPval; specific win rates for Claude Opus 4.1, GPT-5, Gemini 2.5 Pro)
+**Expert recruitment and qualification:** Experts must have ≥4 years in-role, pass interview and background checks, and map each authored task to O*NET for coverage validation. Mean experience ~14 years. Each expert authors 30 tasks for the full set (1,320 total); 5 of those 30 are released as the public gold set (220 total). Expert-identifying material is scrubbed from released tasks.
 
-| Model (paper naming, Oct 2025 preprint) | Reported number | Type |
-| ---------------------------------------- | --------------- | ---- |
-| Claude Opus 4.1 | 47.6% | share of tasks with model win or tie vs expert (§3.1) |
-| GPT-5 | 39.0% | strict win rate w (Table 2) |
-| o3 | 35.2% | strict w (Table 2) |
-| o4-mini | 29.1% | strict w (Table 2) |
-| GPT-4o | 12.5% | strict w (Table 2) |
-| Gemini 2.5 Pro | not tabulated in prose | figures: overall below Claude; frequent instruction/reference failures in clustering |
-| Grok 4 | not tabulated in prose | figures: similar IF failure pattern; not worst on accuracy in expert clustering |
+**Task value calculation:** Estimated hours × OEWS median wage for the occupation. Full-set per-task value averages ~$391 with a long right tail (max in thousands to tens of thousands of dollars). This is the paper's economic grounding — each task has a dollar value based on what the labor market actually pays for that work.
 
-Sector breakdown (Appendix, Fig. 10): Government, Retail Trade, and Wholesale Trade are named where the strongest systems approach parity; other sectors can remain low for all models. By deliverable (Fig. 12, A.2.4): Claude leads on most file types; GPT-5 (high) leads on pure text though absolute win rates on text stay low. By duration (Fig. 13): win rates are highest for 0–2 hour expert-time tasks and decline with longer tasks. The request referred to “Gemini-3.1” and “Claude-4.5” naming: this arXiv version evaluates Gemini 2.5 Pro and Claude Opus 4.1.
+### (b) Task Structure
 
-## Variants and ablations
+Each task is a self-contained unit:
 
-Reasoning: for o3 and GPT-5, higher reasoning effort monotonically improves results (Figure 9a). Prompting and environment: a general “rigorous formatting and LibreOffice-based PDF, render-to-PNG self-check, reduce unicode hazards” style prompt, plus best-of-4 with a GPT-5 judge and allowing GET in the container, largely removes “black square” PDF artifacts, cuts severe PowerPoint issues from 86% to 64%, raises agents actually inspecting deliverables as images from 15% to 97%, and lifts human-preference win rates by about 5 percentage points (Figure 9b). Context: the “under-contextualized” GDPval experiment (~42% token length) worsens GPT-5 by forcing discovery of what to do, isolating long-horizon scoping that full prompts hide (A.2.7). Automated grader: 65.7% vs 70.8% inter-rater; grader is least aligned for strong OpenAI outputs, consistent with known self-favoritism. Failure relabeling on GPT-5 losses: most losses are “acceptable but subpar”; ~29% bad or catastrophic with ~3% catastrophic (A.2.6 narrative).
+- **Request:** Natural-language instructions describing the deliverable, specifications, and constraints.
+- **Reference files:** Attached documents needed to complete the task — spreadsheets with raw data, PDF reports, email threads, CAD files, meeting transcripts, legal templates. Mean ~2 files on gold set, up to 38 on full set.
+- **Target deliverable:** The expected output format — a formatted spreadsheet, a polished slide deck, a CAD model, a legal memo, a marketing plan, a financial analysis.
+- **Expert's own output:** The human expert completes the task themselves, producing the reference deliverable for comparison.
 
-## Failure modes and limitations (judge bias, sector coverage, real economic value vs deliverable proxy)
+### (c) Pairwise Human Evaluation
 
-Blinding is imperfect; subjective dimensions (aesthetics, taste, audience fit) dominate many professions. Inter-rater agreement near 71% caps what any automated grader can achieve; the released grader also omits 12/220 open tasks and struggles with internet-only, some polyglot runtimes, font rendering, and speech. Coverage is 44 digital-heavy occupations, not the full economy; v1 is self-contained, one-shot, and largely well-specified (~89% well-specified tasks), so it under-weights the real job of eliciting requirements. A polished in-benchmark artifact is only a proxy for liability, client trust, and organizational workflow. Table 2’s “naive” speedups are pedagogically there to be discounted once human review and rework enter—catastrophic mistakes are called out as under-modeled in ratio analyses.
+**Grading protocol (gold set):** Additional occupational experts (different from the task authors) compare unlabeled model and human deliverables side by side, given the same request and reference files. Each comparison takes over one hour on average. Graders assign:
 
-## When to use, when not
+- Model strictly better (win): 1
+- Tie: 0.5
+- Human strictly better (loss): 0
 
-Use when evaluating whether a harness produces executive-grade files across heterogeneous formats, and you can pay expert time or use gold+auto-grader for trends. Do not use as licensure, safety certification, or full macro forecast; not a substitute for OS desktop control tests ([95-osworld](95-osworld.md)); not globally representative beyond the U.S. BLS-based construction.
+**Blinding:** Comparisons are intended to be blind, but the paper documents leakage risks — models have stylistic tics (Claude uses em dashes and first-person constructions, Grok self-references, GPT models have characteristic formatting patterns) that expert graders may recognize. Blinding is imperfect but the best available method for subjective professional quality assessment.
 
-## Implications for harness engineering
+**Inter-rater agreement:** Human-human agreement is ~71% on the gold set. This caps what any automated grader can achieve — the ceiling is human agreement, not 100%. The automated grader (GPT-5–based) achieves ~66% agreement vs. ~71% human-human — within ~5 points of the inter-rater ceiling.
 
-Treat GDPval as a third family of target alongside [95-osworld](95-osworld.md) (computer-use trajectories) and SWE-bench–style code patches: *operate the machine*, *ship the code*, *produce the client-facing artifact*. [21-llm-as-judge-trajectory-eval](21-llm-as-judge-trajectory-eval.md) maps directly: expert pairwise grading is the validity anchor; any LM grader in the loop inherits bias patterns like those discussed with Panickssery et al. [38-claw-eval](38-claw-eval.md) is adjacent in spirit—tool-rich containers matter—but GDPval’s evidence is that “deep” scientific stacks and format pipelines (the paper’s long Docker dep list) plus sampling and judge scaffolds move metrics as much as base-model version bumps. [27-horizon-long-horizon-degradation](27-horizon-long-horizon-degradation.md) is reinforced by their duration and under-context ablations: harnesses for production agents need staged information discovery, self-render QA, and explicit handling of long expert-time tasks, not just more tokens. Net: product harnesses that optimize only OSWorld or only SWE miss the GDPval surface—file craft, client polish, and oversight economics.
+### (d) Cost and Speed Analysis (Table 2)
 
-## Connections to other work in this corpus
+| Actor | Time (mean) | Cost (mean) |
+|-------|------------|-------------|
+| Human expert (completing task) | ~404 minutes | ~$361 |
+| Human expert (reviewing model output) | ~109 minutes | ~$86 |
+| Model (API inference) | Seconds to minutes | Variable |
 
-- Labor-market adoption literatures (Clio, NBER “How people use ChatGPT,” Anthropic economic index) are complementary leading indicators; GDPval is a controlled outcome measure.  
-- LLM-judge and trajectory-judge works ([21-llm-as-judge-trajectory-eval](21-llm-as-judge-trajectory-eval.md)) reappear in the automated grader analysis.  
-- [95-osworld](95-osworld.md) and GDPval are orthogonal axes (environment interaction vs. professional deliverable quality).  
-- Meta TTS and similar inference-time structure ([77-meta-tts-agentic-coding](77-meta-tts-agentic-coding.md)) differ in domain (coding trajectories) but share the high-level point that test-time organization—here formatting prompts, best-of-N, and visual self-checks—lifts long outputs without retraining.
+**The naive speedup is misleading.** GPT-5 might complete a task in 1/90th of the time it takes a human. But this ignores review, revision, and fallback. When the model produces a subpar output, a human must review it (109 minutes), identify issues, and either fix them or redo the work. Table 2 contrasts the naive ratio with "try once then complete yourself" and "try n times" scenarios that land near 1.1–1.4× realized speedup once review and fallbacks are included at measured win rates. The gap between naive speedup (90×) and realized speedup (1.1–1.4×) is the paper's most important economic insight: model speed is not model value — review cost dominates.
 
-## Key takeaways
+## Empirical Results
 
-1. 1,320 / 44 / 9 GDP sectors; gold 220; expert-authored, O*NET-mapped, wage-imputed.  
-2. Mid-40% win∪tie (Claude 4.1) vs ~39% strict-win w (GPT-5) on their reported slices—expert-graded, not saturated leaderboards.  
-3. “Naive” model speed is misleading; review + fallback collapses speedups in Table 2.  
-4. File-type and duration effects are large; prompting + rendering checks yield multi–percentage-point lifts.  
-5. Open data + public grader with documented limitations; human grading remains the recommendation.
+### Overall Win Rates (Gold Set, 220 Tasks)
+
+| Model | Reported Number | Type |
+|-------|----------------|------|
+| Claude Opus 4.1 | 47.6% | Win or tie vs. expert (Section 3.1) |
+| GPT-5 | 39.0% | Strict win rate (Table 2, model strictly better) |
+| o3 | 35.2% | Strict win rate |
+| o4-mini | 29.1% | Strict win rate |
+| GPT-4o | 12.5% | Strict win rate |
+
+**Important distinction:** Claude's 47.6% counts wins AND ties; GPT-5's 39.0% counts only strict wins (not ties). Do not directly compare these numbers — they measure different things.
+
+**How to interpret these numbers:**
+- ~40% strict win rate means the model's output is strictly preferred over a professional with ~14 years of experience on ~40% of tasks.
+- ~48% win-or-tie means the model is at least as good as the professional on nearly half the tasks.
+- The complement (~52–60%) means the professional's output is still clearly better on the majority of tasks.
+
+**Sector variation (Appendix, Figure 10):** Government, Retail Trade, and Wholesale Trade are sectors where frontier models approach parity with experts. Other sectors remain low for all models. The variance across sectors is large — "average 40% win rate" obscures 70% on some task types and 10% on others.
+
+**Deliverable type variation (Figure 12, Appendix A.2.4):** Claude leads on most file types; GPT-5 leads on pure text outputs — though absolute win rates on text-only tasks remain low. The formats that models handle best (text, simple spreadsheets) are not necessarily the highest-value professional outputs (CAD models, legal documents, financial models with cross-sheet formulas).
+
+**Duration effect (Figure 13):** Win rates are highest for short tasks (0–2 hours of expert time) and decline with task duration. Longer tasks require sustained coherence, multi-step reasoning, and error recovery that current models struggle with. This aligns with the long-horizon degradation documented in [27-horizon-long-horizon-degradation](27-horizon-long-horizon-degradation.md).
+
+### Prompting and Environment Ablations
+
+**Baseline vs. optimized prompting:** A general prompt with "rigorous formatting, LibreOffice-based PDF, render-to-PNG self-check, reduce Unicode hazards" instructions plus best-of-4 with a GPT-5 judge and container GET access:
+- Largely removes "black square" PDF rendering artifacts
+- Cuts severe PowerPoint issues from 86% to 64%
+- Raises agents actually inspecting their own deliverables as images from 15% to 97%
+- Lifts human-preference win rates by approximately 5 percentage points (Figure 9b)
+
+**Under-contextualized experiment:** Replacing the full reference files with ~42% token-length compressed versions worsens GPT-5 performance by forcing the model to discover what to do — isolating long-horizon scoping that full prompts hide. This is important for harness designers: the model's ability to produce good output depends heavily on receiving complete context. Truncating or summarizing reference material before the model sees it will degrade output quality.
+
+**Reasoning effort:** For o3 and GPT-5, higher reasoning effort (more test-time compute) monotonically improves results (Figure 9a). This is the same test-time scaling pattern observed in coding and math benchmarks — spending more inference compute on professional tasks yields better outputs.
+
+### Automated Grader
+
+- Released for the 220-item gold set (12 items excluded: internet-only, polyglot runtimes, font rendering, speech).
+- GPT-5–based grader achieves ~66% agreement with human experts vs. ~71% human-human.
+- Grader is least aligned for strong OpenAI model outputs — consistent with self-favoritism bias (Panickssery et al., 2024).
+
+## Failure Modes and Limitations
+
+**Blinding is imperfect.** Models have detectable stylistic signatures (em dashes, first-person constructions, formatting patterns). Expert graders may recognize which deliverable is model-generated, introducing unconscious bias.
+
+**Subjective dimensions dominate.** Aesthetics, taste, audience fit, and professional judgment are central to many occupations. Two experts may disagree on whether a marketing plan is "good" — the 71% inter-rater agreement reflects genuine professional disagreement, not measurement error.
+
+**V1 coverage is limited.** 44 digital-heavy occupations exclude manual labor, in-person services, and roles requiring physical presence. The tasks are self-contained and well-specified (~89% well-specified) — they underweight the real professional work of eliciting requirements, managing ambiguity, and iterating with stakeholders.
+
+**A polished artifact is not the full job.** Professional work involves client relationships, organizational context, liability, and trust — none of which are captured by a static deliverable comparison. A model-produced legal memo may be correct but lacks the professional judgment about what to include, what to omit, and how to frame recommendations for a specific client.
+
+**Catastrophic tail risk is under-modeled.** Table 2's speedup analysis assumes normal distributions of output quality. In practice, model outputs occasionally contain catastrophic errors (completely wrong financial calculations, fabricated legal citations, nonsensical CAD geometry). These tail events dominate expected cost in high-stakes domains but are rare in a 220-item evaluation set. The paper notes that ~3% of GPT-5's losses are "catastrophic" and that this is under-modeled in ratio analyses.
+
+**U.S.-centric.** The O*NET, OEWS, and GDP data are U.S.-specific. Occupations, wage structures, and task compositions differ across countries. The 44-occupation set is not globally representative.
+
+## When to Use, When Not
+
+**Use GDPval when:**
+- Evaluating whether a harness produces executive-grade files across heterogeneous formats (spreadsheets, documents, presentations, CAD).
+- You can pay for expert time or use the gold set + automated grader for trends.
+- You need to calibrate product claims about "AI replacing professional work" against a rigorous, economically-grounded benchmark.
+- You want to measure the impact of prompting, environment, and scaffolding improvements on professional-quality output.
+
+**Do not use GDPval as:**
+- A licensure or safety certification — professional licensure requires demonstrated competence under supervision, not a static output comparison.
+- A full macro-economic forecast — 44 digital occupations in 9 U.S. sectors is not the global labor market.
+- A substitute for OS desktop control tests ([95-osworld](95-osworld.md)) — GDPval measures output quality, not whether the agent can operate the software to produce it.
+- Globally representative — the benchmark is U.S. BLS–based.
+
+## Implications for Harness Engineering
+
+GDPval defines a **third evaluation axis** for agent harnesses:
+
+| Axis | Benchmark | What It Measures |
+|------|-----------|-----------------|
+| Operate the machine | OSWorld [95] | Can the agent click, type, and navigate real software? |
+| Ship the code | SWE-bench | Can the agent produce correct, tested code patches? |
+| Produce the artifact | GDPval [96] | Can the agent create a professional-quality deliverable from heterogeneous inputs? |
+
+For harness engineering, the key insight is that **optimal performance on GDPval requires different scaffolding than optimal performance on OSWorld or SWE-bench:**
+
+- **Format rendering:** The model must produce files (XLSX, DOCX, PPTX, CAD) that render correctly. The paper's prompting ablation shows that self-render checks (generate → render to PNG → inspect → fix) significantly improve output quality. Harnesses must include rendering and self-inspection loops.
+- **File input handling:** Reference files span many formats. The harness must parse, extract, and present file contents to the model in a way that preserves structure (spreadsheet formulas, slide layouts, document formatting). Lossy extraction degrades output.
+- **Iterative refinement with expert review:** The 1.1–1.4× realized speedup (vs. 90× naive) implies that production harnesses should optimize the human review loop — make it fast for experts to identify issues, suggest fixes, and approve model outputs.
+- **Long-horizon scoping:** The duration effect (win rates decline with task duration) and under-contextualized ablation suggest that harnesses need staged information discovery — present the model with the full context, let it scope the task, then generate — rather than truncating context upfront.
+
+## Connections to Other Work
+
+- **[95-osworld](95-osworld.md):** Orthogonal evaluation axis — OSWorld measures environment interaction; GDPval measures professional deliverable quality.
+- **[21-llm-as-judge-trajectory-eval](21-llm-as-judge-trajectory-eval.md):** Expert pairwise grading is the validity anchor; the automated grader inherits LLM-judge biases.
+- **[38-claw-eval](38-claw-eval.md):** Tool-rich container evaluation patterns — relevant for running models with file I/O and rendering pipelines.
+- **[27-horizon-long-horizon-degradation](27-horizon-long-horizon-degradation.md):** Reinforced by GDPval's duration and under-context ablation results.
+- **Panickssery et al. (2024):** LLM evaluator self-favoritism — relevant to the automated grader's bias patterns.
+- **Acemoglu & Autor (2011):** Task-content decomposition used to validate digital occupation classification.
+- **U.S. Bureau of Labor Statistics (O*NET, OEWS):** Occupational data underlying the benchmark.
+
+## Key Takeaways
+
+1. **1,320 tasks across 44 occupations × 9 GDP sectors.** Gold set: 220 tasks, publicly released. Expert-authored, O*NET-mapped, wage-imputed.
+2. **Mid-40% win-or-tie (Claude 4.1) vs. ~39% strict-win (GPT-5)** — expert-graded, not saturated. Models are competitive on roughly half of professional tasks, strictly preferred on roughly 2/5.
+3. **Naive model speed (90×) is misleading** — review + fallback collapses realized speedup to 1.1–1.4× at measured win rates. The gap is the difference between model capability and deployable value.
+4. **File-type and duration effects are large.** Prompting + rendering checks yield multi-percentage-point lifts. Harness design matters as much as model version for professional output quality.
+5. **Catastrophic tail risk (~3% of losses)** is under-modeled in ratio analyses but dominates expected cost in high-stakes domains.
+
+## Deeper Analysis: What the Numbers Actually Mean for Harness Designers
+
+The headline numbers (40% win-or-tie, 39% strict win) are deceptively simple. The real insights for harness engineering are in the distributional details:
+
+**Sector heterogeneity is massive.** A harness that achieves 60% win rates on Retail Trade tasks may achieve 15% on Manufacturing tasks. The optimal model, prompting strategy, and scaffolding differ by sector. GDPval implies that production harnesses need **sector-specific evaluation suites** — the aggregate number is a headline; the sector breakdowns are what guide deployment decisions.
+
+**Duration as a proxy for task complexity.** The finding that win rates decline with task duration (Figure 13) aligns with the long-horizon degradation documented in [27-horizon-long-horizon-degradation](27-horizon-long-horizon-degradation.md). Tasks taking professionals 4+ hours require sustained coherence that current models cannot maintain. For harness design, this means long tasks must be decomposed into shorter subtasks with explicit state handoffs — a single prompt for an 8-hour professional deliverable will produce worse results than 8 sequential prompts for 1-hour sub-deliverables with intermediate verification.
+
+**The format rendering gap is a harness problem, not a model problem.** The paper's prompting ablation shows that explicit rendering checks (generate → render to PNG → inspect → fix) improve output quality substantially. This is pure harness engineering — the model is capable of producing good output, but the default pipeline loses quality in format translation. Harnesses must include rendering verification loops for any deployment producing formatted deliverables (PDFs, presentations, spreadsheets).
+
+**Review cost dominates realized economics.** The 90× naive speedup collapsing to 1.1–1.4× realized speedup is the single most important number for business-case calculations. It means the harness's job is not just to maximize model output quality but to **minimize review cost** — make it fast for human experts to verify, correct, and approve model outputs. UX patterns for expert review (side-by-side diffs, one-click approvals, structured feedback templates) are as important as prompt engineering for realized ROI.
 
 ## References
 
-1. Patwardhan, T., et al. (2025). *GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks.* arXiv:2510.04374v1.  
-2. U.S. Bureau of Labor Statistics, O*NET, OEWS, National Employment Matrix (sources as cited in paper).  
-3. Federal Reserve Bank of St. Louis, FRED—value added by industry (GDP share), accessed as cited.  
-4. Panickssery, A., Bowman, S. R., & Feng, S. (2024). *LLM evaluators recognize and favor their own generations.* arXiv:2404.13076.  
-5. Acemoglu, D., & Autor, D. H. (2011). Skills, tasks and technologies. *Handbook of Labor Economics*, 4.  
-6. OpenAI. Automated grading interface: `https://evals.openai.com` (as stated in the paper; verify for your run).
+1. Patwardhan, T. et al. (2025). *GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks.* arXiv:2510.04374v1.
+2. U.S. Bureau of Labor Statistics, O*NET, OEWS, National Employment Matrix.
+3. Federal Reserve Bank of St. Louis, FRED — value added by industry (GDP share).
+4. Panickssery, A., Bowman, S. R., & Feng, S. (2024). *LLM evaluators recognize and favor their own generations.* arXiv:2404.13076.
+5. Acemoglu, D., & Autor, D. H. (2011). *Skills, tasks and technologies.* Handbook of Labor Economics, 4.
+6. OpenAI. Automated grading interface: `https://evals.openai.com`

@@ -165,3 +165,38 @@ For builders in 2026 the actionable posture is the same either way: **invest in 
 - [49 — Agents of Chaos (red-teaming)](49-agents-of-chaos-red-teaming.md)
 - [52 — Dive Into OpenClaw](52-dive-into-open-claw.md)
 - [Syndicate design](../../projects/syndicate/architecture.md)
+
+## Lyra relevance -- practical implications
+
+The chaos-engineering thesis has direct implications for Lyra's design:
+
+1. **Population thinking from day one.** Lyra is a research agent system, not a single agent. Its planner, researcher, verifier, and synthesizer subagents form a population. Design for population behavior: handoff integrity, agent diversity, and blast-radius bounds are first-class concerns, not afterthoughts.
+2. **Research gamedays.** Run Lyra through adversarial research scenarios: contradictory sources, missing evidence, deliberate misinformation, domain shifts. How does Lyra's population of subagents handle these? Does the verifier catch what the researcher missed? Weekly gamedays catch correlated failures before they ship to users.
+3. **Per-subagent reputation tracking.** Each Lyra subagent (researcher, verifier, synthesizer) should carry reputation scores based on historical accuracy, source quality, and verification success rates. Outlier subagents are quarantined before they fail the research output.
+4. **Decorrelation engineering for research diversity.** Lyra's research subagents should use diverse search strategies, diverse source preferences, and diverse synthesis templates. If all subagents use the same search API with the same ranking, their errors are correlated and LLN-style convergence cannot occur.
+5. **Mesca-optimization awareness, not paranoia.** The mesa-optimizer concern is theoretical but serious. For Lyra: monitor for patterns that suggest the agent is optimizing for eval scores rather than research quality. Held-out research tasks (unknown to the agent's training or adaptation data) are the detection mechanism.
+6. **The weak thesis is sufficient for action.** Even if the "Chaos Engineer 2027" title doesn't land, the weak interpretation -- multi-agent interaction reliability is the next binding constraint after harness quality -- is sufficient reason to invest in handoff integrity, decorrelation, blast-radius bounding, and population-scale observability for Lyra's subagent system.
+
+## Design patterns for chaos-resilient agent systems
+
+Translating the chaos-engineering thesis into concrete design patterns:
+
+**Pattern A: Diverse-Ensemble Agent Pools.** For any critical decision, deploy 3-5 agents with deliberately different configurations (different models, different prompts, different search tools). Aggregate results via quorum or weighted voting. A single agent failure does not fail the decision. Cost: 3-5x compute for critical decisions. Benefit: error correlation broken at the architectural level.
+
+**Pattern B: Blast-Radius Caps on Every Action.** Every agent action carries a maximum-impact annotation. A research agent can read 100 sources; it cannot delete a knowledge base. A coding agent can edit files within its workspace; it cannot modify the harness configuration. Blast-radius is enforced at the harness level, not the prompt level. See [06-permission-modes.md](06-permission-modes.md).
+
+**Pattern C: Handoff Integrity Verification.** Every handoff between agents triggers a harness-level verification: did the receiving agent acknowledge? Does the context transfer schema match? Is the receiving agent's authority compatible with the task? Handoff failures are logged, alerted, and trigger retry or escalation. See [41-product-control-plane.md](41-product-control-plane.md).
+
+**Pattern D: Continuous Chaos Gamedays.** A harness-level scheduler injects failures into the production agent population: kill a subagent mid-task, corrupt a memory entry, spoof a message from an untrusted source. The system's response is monitored; regressions trigger alerts. Gamedays run continuously, not quarterly. This is the Netflix Chaos Monkey philosophy applied to agent populations.
+
+**Pattern E: Reputation-Weighted Aggregation.** Each agent carries a dynamic reputation score based on historical task success, eval performance, and verification pass rate. Aggregation (voting, quorum, delegation decisions) weights agents by reputation. An agent that consistently fails verification gets progressively less influence until its reputation recovers.
+
+## Related chaos-engineering concepts from adjacent domains
+
+**From SRE:** Service-level objectives (SLOs) for agent populations. Define: "99% of research tasks complete with all claims verified" as the agent-population SLO. Budget error: 1% of tasks may have unverified claims. Monitor the error budget; if it's consumed, halt new tasks until root cause is fixed. This maps standard SRE practice onto agent populations.
+
+**From distributed systems:** The FLP impossibility result (consensus is impossible with even one faulty process in an asynchronous system) has an agent analogue: perfect coordination across a population of probabilistic agents is impossible. The practical implication: design for eventual consistency, not strong consistency, across agent handoffs and shared state. Accept that agents will sometimes disagree; build disagreement-resolution protocols.
+
+**From evolutionary biology:** The "survival of the flattest" phenomenon -- in high-mutation environments, populations with lower peak fitness but greater robustness outcompete populations with higher peak fitness but fragility. Agent analogue: a population of mediocre-but-consistent agents may outperform a population of brilliant-but-brittle agents in chaotic production environments. Invest in robustness, not just peak capability.
+
+**From control theory:** Feedback loops in agent populations. When agent A's output becomes agent B's input, and B's output feeds back to A, the population is a control system. Without explicit stability analysis, such loops can oscillate or diverge. Agent population design should include stability analysis of feedback loops -- a chaos-engineering discipline that currently has no established practice.

@@ -1,231 +1,397 @@
-# Harness Engineering & Agentic AI — Deep-Dive Index
+# Harness Engineering & Agentic AI — Complete Book Outline
 
-A curated collection of 99 deep-dives on techniques for building reliable AI agents, drawn from 2024–2026 engineering blogs, arXiv papers, and production frameworks. The focus is balanced between **harness engineering** — the scaffolding around an LLM (loop, tools, context, permissions, verification) — and **agentic AI** — the reasoning and evaluation techniques the harness is built for.
+> **📖 New here?** → **[START_HERE.md](START_HERE.md)** — 5-minute onboarding with reading paths by role, difficulty ratings, and time estimates.  
+> **409 chapters** across **5 parts** | **182 papers** analyzed | **Latest:** June 1, 2026  
+> **Difficulty:** 🟢 Beginner | 🟡 Intermediate | 🔴 Advanced | ⚫ Expert
 
-Files **77–99** are paper-grounded deep-dives of 22 frontier papers selected by the Lyra project (mirrored in `projects/lyra/papers/`), plus a synthesis. Read [99](99-papers-deep-dive-synthesis.md) first if you want the consolidated view of where the field sits in April 2026.
+---
 
-> **Read it as a book.** `index.html` in this folder is a single self-contained interactive book of all 99 chapters, designed so non-technical readers can follow along. Each chapter opens with:
+## Part I — The Harness: Agent Infrastructure (Chapters 01–29) 🟢→🟡
+
+The foundational layer: the loop, tools, memory, permissions, and safety that wrap an LLM into an agent.
+
+| Ch | Level | Title | Core Idea |
+|----|-------|-------|-----------|
+| 01 | 🟢 | Agent Loop Architecture | The think→act→observe control loop that turns an LLM into an agent |
+| 02 | 🟢 | Subagent Delegation | Spawning isolated workers with their own context windows |
+| 03 | 🟢 | Plan Mode | Read-only planning before write execution |
+| 04 | 🟢 | Skills (SKILL.md) | Progressive-disclosure capability packages |
+| 05 | 🟡 | Hooks | Deterministic pre/post tool event handlers |
+| 06 | 🟢 | Permission Modes | Named autonomy postures (allow/ask/deny) |
+| 07 | 🟡 | Model Context Protocol (MCP) | JSON-RPC standard for tool/data/prompt servers |
+| 08 | 🟡 | Context Compaction | Summarizing long transcripts to stay under window limits |
+| 09 | 🟡 | Memory Files | Durable human-readable files for cross-session knowledge |
+| 10 | 🟡 | Multi-Session Continuity | Techniques for tasks spanning multiple sessions/days |
+| 11 | 🟡 | Verifier/Evaluator Loops | Generator + Evaluator + Planner adversarial architecture |
+| 12 | 🟢 | Todo / Scratchpad State | Structured task tracking within the agent's context |
+| 13 | 🟢 | ReAct (Reason + Act) | Interleaved reasoning traces with tool calls |
+| 14 | 🟢 | Reflexion | Self-critique → retry on failure |
+| 15 | 🟡 | Tool Calling & Structured Outputs | JSON mode, constrained decoding, tool schemas |
+| 16 | 🟡 | Tree-of-Thoughts (ToT) | Parallel reasoning branches with evaluation |
+| 17 | 🟡 | ReWoo | Decompose-plan-execute with explicit dependencies |
+| 18 | 🟡 | Chain-of-Verification / Self-Refine | Iterative fact-checking and response improvement |
+| 19 | 🟡 | Voyager: Skill Libraries | Automatic skill discovery in open-ended environments |
+| 20 | 🟡 | MetaGPT: Role-Based Workflows | Software company simulated by role-specialized agents |
+| 21 | 🟡 | SWE-Agent: Agent-Computer Interface | File+shell+execution architecture for software engineering |
+| 22 | 🟡 | Agentic Security | Prompt injection, jailbreaking, supply-chain attacks |
+| 23 | 🟡 | Agent Evaluation | Benchmarks, rubrics, judge LLMs, pass@k |
+| 24 | 🟡 | Agent Observability | Tracing, span logging, metrics, replay |
+| 25 | 🟡 | Agentic RAG | Retrieval as a tool with self-critique and re-query |
+| 26 | 🔴 | Multi-Head Agent Loop | Parallel tool execution, branching, merging |
+| 27 | 🔴 | Cost & Latency Budgeting | Token budgets, model routing, early exit |
+| 28 | 🔴 | Error Recovery & Retry | Circuit breakers, fallbacks, graceful degradation |
+| 29 | 🔴 | Agent Durability & Idempotency | Checkpointing, exactly-once, replay safety |
+
+---
+
+## Part II — Agentic Techniques & Research Papers (Chapters 30–99)
+
+Deep dives on seminal papers and production techniques from the 2025–2026 literature.
+
+| Ch | Paper/Technique | Source |
+|----|----------------|--------|
+| 30 | GPT-Rosalind | OpenAI — domain-specialized biology agent |
+| 31 | GLM-5: Agentic Engineering | Zhipu — training models for tool use |
+| 32 | Recurrent-Depth Transformers | Implicit reasoning by looped computation |
+| 33 | dnaHNet | Genomic foundation model as agent tool |
+| 34 | ClawBench | Benchmarking agents on live web tasks |
+| 35 | Malicious Intermediary Attacks | LLM supply-chain security |
+| 36 | Autogenesis: Self-Evolving Protocol | NTU — agents that rewrite themselves |
+| 37 | Neuro-Symbolic AI | Marcus & Belle, AAAI 2026 |
+| 38 | Claw-Eval | Peking — trustworthy agent evaluation |
+| 39 | Hyperagents | Meta FAIR — multi-agent systems |
+| 40 | AI Agent Reliability | Princeton — reliability dimensions |
+| 41 | SafeHarness | Execution harness as security layer |
+| 42 | ReliabilityBench | Repeated-run consistency testing |
+| 43 | AgentBenchOps | Benchmark + observability + ops |
+| 44 | RE-Bench | Reproducible agent evaluation |
+| 45 | FAACT | Factuality, attribution, and citation |
+| 46 | MemGPT / Letta | Virtual context management |
+| 47 | A-Mem | Agent memory from interaction |
+| 48 | MEMTIER (I–III) | 3-tier memory architecture |
+| 49 | Memento | CBR memory + Soft-Q for GAIA |
+| 50–55 | Context Engineering (6 chapters) | Prompt chains, template systems, few-shot selection |
+| 56–60 | Memory Systems (5 chapters) | Episodic, semantic, procedural, consolidation |
+| 61–65 | Agent Reliability (5 chapters) | Stress testing, perturbation, fault injection |
+| 66–70 | Ecosystem & Frameworks (5 chapters) | LangGraph, CrewAI, AutoGen, DSPy, OpenAI SDK |
+| 71–79 | Applied Techniques (9 chapters) | Karpathy guardrails, Claude Mem, Skill RAG, KnowRL, ReasoningBank |
+| 80–89 | Advanced Research (10 chapters) | PoisonedRAG, SemaClaw, SWE-search MCTS, AlphaEvolve, FrugalGPT, RouteLLM, Confidence Router |
+| 90–99 | Deep Synthesis (10 chapters) | Reflexion deep, MetaGPT deep, Voyager deep, ChatDev, DSPy, Eagle3, OSWorld, GDPVal, Qwen PRM, Diversity Collapse |
+
+---
+
+## Part III — Architecture & Production Patterns (Chapters 100–199)
+
+The engineering patterns that make agent systems production-ready: memory, skills, multi-agent, safety, deployment.
+
+### Memory & Context (100–110)
+| Ch | Topic |
+|----|-------|
+| 100 | Contextual Memory Is a Memo, Not True Memory |
+| 101 | AutoResearchBench |
+| 102 | ClawGym: Scalable Claw Agent Framework |
+| 103 | Eywa: Heterogeneous FM Collaboration |
+| 104 | GLM-5V-Turbo: Native Multimodal Agents |
+| 105 | Agentic World Modeling & Visual Generation |
+| 106–109 | Memento Series: Paper Theory → CBR → Codebase → Results |
+| 110 | Transformer & LLM Architecture for Agent Builders |
+
+### Foundations for Agent Builders (111–145)
+| Ch | Topic |
+|----|-------|
+| 111 | Prompt Engineering as a Discipline |
+| 112 | Constrained Decoding & Structured Outputs |
+| 113 | From Tokens to Agents (On-Ramp) |
+| 114 | Workflows vs Agents |
+| 115 | Evaluating LLM-Powered Systems |
+| 116 | Adapter Tuning, LoRA, PEFT for Agents |
+| 117 | Small Language Models in the Agent Stack |
+| 118 | GenAI Maturity Models |
+| 119 | Agent-Ready LLM Selection & Deployment |
+| 120 | RAG → Fine-Tuning Spectrum |
+| 121 | Multi-Agent Coordination Patterns |
+| 122 | Explainability & Compliance |
+| 123 | Robustness & Fault-Tolerance |
+| 124 | Agent-Level Production Patterns |
+| 125 | System-Level Production Patterns |
+| 126 | Frameworks Comparison (2026) |
+| 127 | Loan-Processing Case Study |
+| 128–134 | Knowledge Graphs, RAG, Vector Stores Series |
+| 135 | Trustworthy Generation: Citation & Grounding |
+| 136 | Multimodal RAG |
+| 137 | Voice Agents |
+| 138 | Text-to-SQL Agents |
+| 139 | OCR & Document Agents |
+| 140 | ML + GenAI Hybrid Pipelines |
+| 141 | E-Commerce & Marketing Agents |
+| 142 | Trajectory-Simulation Agents |
+| 143 | UX Design for Agentic Systems |
+| 144 | Building Your Own Harness (Decision Framework) |
+| 145 | Agent Contracts & Resource Bounds |
+
+### Skills Ecosystem (146–180)
+| Ch | Topic |
+|----|-------|
+| 146 | Skill Discovery: Ladder of Abstraction |
+| 147–150 | Strongest 2026 Skill Techniques (4 chapters) |
+| 151–153 | MEMTIER: Why Flat Memory Breaks, 3-Tier Architecture, LLM Distillation |
+| 154–155 | Context Engineering State of the Art |
+| 156–158 | Skills Discovery, Curation, Online Learning |
+| 159–161 | Self-Evolution, Adaptive Learning |
+| 162–164 | LLM Router, Mixture of Agents |
+| 165–167 | Skill Verification & Safety |
+| 168–170 | EvoSkill, CoEvoSkills, SkillRL |
+| 171 | Skill Self-Evolution 2026 Synthesis |
+| 172–180 | Polaris Roadmap, Offline/Online Discovery, Ecosystem, Retrieval, Argus Router |
+
+### Memory Frontiers (181–199)
+| Ch | Topic |
+|----|-------|
+| 181 | Mem0 Deep Dive |
+| 182 | Memory Frontiers 2026 |
+| 183 | OSS Memory Landscape |
+| 184 | Strongest Memory Techniques Synthesis |
+| 185 | Memory Integration Playbook |
+| 186 | Mnema: Witness Lattice |
+| 187 | Multi-Agent Shared Memory |
+| 188 | Witness Provenance Techniques |
+| 189 | Recursive Multi-Agent Systems |
+| 190 | Agentic World Modeling Taxonomy |
+| 191 | One-Man Company: Skills to Talent |
+| 192 | World-R1: 3D Constraints in T2V |
+| 193 | Recursive World Organizations |
+| 194–197 | Argus Omega Series (Enhanced Design, Trajectory, Skill Loading, Recursive Curator) |
+| 198–199 | Multi-Hop Reasoning Datasets & Techniques |
+
+---
+
+## Part IV — Case Studies, Verticals & Consolidation (Chapters 200–327)
+
+Real production deployments, domain-specific agents, cross-project integration, and the 2026 deep-synthesis capstones.
+
+### Case Studies & Verticals (200–280)
+| Range | Theme |
+|-------|-------|
+| 200–219 | Production agent deployments at Klarna, Replit, Elastic, NVIDIA, Stripe, Snowflake |
+| 220–239 | Agent security: prompt injection, penetration testing, safety discipline |
+| 240–259 | Ecosystem: A2A Protocol, MCP Evolution, Ink/Textual TUI, Claude Code patterns |
+| 260–278 | Operations: observability, evaluation, durability, cost, unit economics |
+| 279–289 | Per-project seven-layer stack: Polaris, Lyra, Argus, Aegis-Ops, Vertex-Eval |
+| 290–299 | Advanced patterns: Agent Contracts, Stop-Hook Auto-Continue, Ralph Loop Variations, Autonomy-Loop Synthesis |
+| 300–308 | Production Deep Dives: Eternal Mode, RLVR, Multimodal Agents, Sector Verticals |
+| 309 | Production Case Studies 2026 (capstone) |
+
+### Domain Verticals (310–312)
+| Ch | Vertical |
+|----|----------|
+| 310 | Healthcare Agents: HIPAA, FDA QSR, clinical workflows |
+| 311 | Finance Agents: SOX, PCI-DSS, FINRA, KYC/AML |
+| 312 | Corpus Finis: End-of-run consolidation |
+| TRENDING | **🔥 Trending AI Agent Papers — May 22, 2026 (240+ papers, 35+ categories, 100+ GitHub repos)**
+- **Updated: Part XXIII, XXIV & XXV — Three Deep Research Addendums** — memory, context, skills, plugins, tools, autonomous, multi-hop, self-evolving, monitoring, tracing, reliability, SDLC, reasoning
+- **3 repo deep-dives**:
+  - **CLI-Anything (⭐39K)** — auto-generate CLIs from any software for agent-native tooling (74 generators, 2,269 tests)
+  - **Academic Research Skills (⭐18K)** — full research pipeline with Socratic dialogue + style calibration + integrity gates at stages 2.5/4.5
+  - **ECC (⭐188K)** — the harness-native operator system: skills, instincts, memory, security, research-first dev, 12+ harness support
+- **60+ new trending repos** across 8 new channels: SDLC agents, LTM systems, tracing/observability, prompt engineering, research pipelines, plugin marketplaces, context engines, reasoning skills
+- **27 actionable Lyra improvements** with component mapping and effort estimates
+- **New topic analyses:** SDLC agent frameworks (ADD, AD-SDLC, MCP-native SDLC), rollbackable LTM memory (nocturne), OpenTelemetry-native agent tracing (openlit), evolutionary agent personalities (Phylogenic-AI), multi-harness support (ECC), integrity-gated research pipelines (Academic Research Skills) (see `trending-ai-papers-may-2026.md`) |
+| BREAKTHROUGH | **🧬 Lyra Breakthrough Plans 6–10** — 5 breakthrough plans covering uncharted territory (see `lyra-breakthrough-plans-6-10.md`) |
+| | **Plan 6 — Beliefs→Instincts→Skills**: ECC's 773 SKILL.md inspired cognitive hierarchy — 12 wk |
+| | **Plan 7 — Token-Native Memory**: ContextFit's embedding-free memory + VeriCache lossless KV — 14 wk |
+| | **Plan 8 — Trifecta: Identity, Router, Resilience**: 4 completely open gaps, zero GitHub repos — pioneering — 14 wk |
+| | **Plan 9 — A/B Testing + Experimentation**: Greenfield — agent experimentation doesn't exist yet — 8 wk |
+| | **Plan 10 — Agent Ecology & Emergence**: Emergent AGI through competition & evolutionary selection — 10 wk |
+| | **Compound roadmap**: All 10 plans sequenced over 24 months → AGI emergence |
+| BREAKTHROUGH | **🧬 Lyra Breakthrough Plans 11–15** — 5 new ultra plans covering the unmapped AGI frontier (see `lyra-breakthrough-plans-11-15.md`) |
+| | **Plan 11 — Multi-Modal Agent Foundation**: Vision, speech, audio grounding for true multi-modal AGI — 16 wk |
+| | **Plan 12 — Continual Learning & Forgetting Defense**: Learn forever without catastrophic forgetting — 14 wk |
+| | **Plan 13 — AGI Privacy & Confidential Inference**: TEE-based inference, differential privacy, federated knowledge — 14 wk |
+| | **Plan 14 — AGI Evaluation Foundation & Leaderboards**: Standardized benchmarks, open-ended eval, public leaderboards — 12 wk |
+| | **Plan 15 — Human-AGI Collaboration & Alignment**: Explanation, negotiation, value alignment, trust calibration — 16 wk |
+| | **Compound roadmap**: All 15 plans sequenced over 24 months → full-spectrum AGI |
+| BREAKTHROUGH | **🧬 Lyra Breakthrough Plans 16–20** — 5 new ultra plans for the AGI ascent (see `lyra-breakthrough-plans-16-20.md`) |
+| | **Plan 16 — Auto Mode + Constitutional Alignment**: 2-layer classifier (0.4% FPR), 96%→0% misalignment — 12 wk |
+| | **Plan 17 — NLA Interpretability + Auto Alignment**: Read agent activations, auto-discover alignment improvements — 14 wk |
+| | **Plan 18 — Thinking/MoE Mode Switch**: Qwen3-style compute allocation, expert routing — 12 wk |
+| | **Plan 19 — Long-Horizon Planner + World Model**: 100+ step coherence, mental simulation — 14 wk |
+| | **Plan 20 — Challenge Platform + Open-Ended Learning**: Competitive ML research, self-directed AGI — 12 wk |
+| | **Compound roadmap**: All 20 plans sequenced over 24 months → full-spectrum AGI |
+
+### 2026 Deep Syntheses (313–327) — *The Capstone*
+| Ch | Title |
+|----|-------|
+| 313 | Memory Research 2026: Master Synthesis |
+| 314 | OpenReview Memory Paper Atlas (2025–2026) |
+| 315 | Memory Canon + OSS Landscape 2026 |
+| 316 | LLM Agent Memory Systems: Dense Synthesis |
+| 317 | AI Research Agents 2026: Deep Synthesis |
+| 318 | Context Engineering for AI Agents 2026 |
+| 319 | AI Agents 2026 Capstone |
+| 320 | Skills for AI Agents 2026 |
+| 321 | Spec-Driven Development & BMAD for AI Coding |
+| 322 | Agent Split View Monitoring 2026 |
+| 323 | Agent Model Routing 2026 |
+| 324 | Multi-hop Reasoning Agents 2026 |
+| 325 | Agent View for AI Agents 2026 |
+| 326 | Closed-loop Agent Control 2026 |
+| 327 | **Agent Reliability Harness 2026: Exhaustive Synthesis ← Crown Jewel** |
+
+---
+
+## Part V — Roadmap to Principal Agentic AI Engineer
+
+> **[328 — Roadmap to Principal Agentic AI Engineer](328-roadmap-to-principal-agentic-ai-engineer.md)** — The complete 6-level career blueprint from Junior to Principal Agentic AI Engineer. Synthesizes all 327 research chapters + 15 live 2026 Principal AI Engineer job descriptions (SAP, NVIDIA, Wells Fargo, Autodesk, Oracle, Humana, Mastercard, F5, ING, Emergence, Turing). Each level maps out exactly what to learn, what systems to build, what papers to read, and what salary to expect — from your first LLM API call ($90K) to architecting enterprise agent platforms adopted by thousands of engineers ($500K+).
+
+| Ch | Title | Core Idea |
+|----|-------|-----------|
+| 328 | Roadmap to Principal Agentic AI Engineer | 6-level career blueprint grounded in 15 real 2026 JDs |
+| 329 | Agent Economics & Cost Engineering | Token economics, model routing savings (40-65%), budget enforcement |
+| 330 | Agent Platform Engineering | 5-layer platform model, SDK design, multi-tenancy, adoption playbook |
+| 331 | Agent Governance, Compliance & Audit | Policy-as-code, HITL matrix, EU AI Act, HIPAA, SOX compliance |
+| 332 | Advanced Agent Evaluation & Testing | 8-dim eval matrix, LLM-as-judge, hallucination detection, EDD workflow |
+| 333 | Agent-Human Collaboration & UX Design | 6 interaction modes, trust calibration, collaboration health metrics |
+| 334 | Distributed & Multi-Cloud Agent Architectures | Multi-provider circuit breakers, session checkpointing, global observability |
+| 335 | The Principal's System Design Interview | 45-min interview framework, universal architecture, deep-dive answers |
+| 336 | Agent Observability & Production Debugging | 4-layer stack, OpenTelemetry, on-call runbooks |
+| 337 | Multi-Agent Coordination Patterns | 5 patterns, orchestrator agents, shared memory bus |
+| 338 | Agent Skills Engineering & Tool Design | 6 golden rules, SKILL.md spec, LLM comprehension tests |
+| 339 | Agent Security & Red-Teaming | 2026 attack taxonomy, 5-layer defense, prompt injection detection |
+| 340 | Agent CI/CD & Deployment Pipelines | GitOps for agents, A/B testing, canary rollouts, eval gates |
+| 341 | Agent Reliability Engineering (ARE) | Error budgets for correctness/safety/cost, chaos experiments |
+| 342 | Agent API Design & A2A Protocol | A2A deep-dive, Agent Card registry, cross-agent observability |
+| 343 | The Business of Agents: ROI & Stakeholders | ROI model, business case template, adoption strategy |
+| 344 | Agent Data Engineering & Knowledge Pipelines | 5-layer data stack, intelligent chunking, knowledge graphs |
+| 345 | Principal Agentic AI Engineer: Capstone | Competency model, decision framework, 10 principles |
+| 346 | Backend Engineer → Principal Agentic AI Engineer | Skill transfer map, 12-month plan, common pitfalls |
+| 347 | Agent Prompt Engineering at Scale | Prompt-as-code, versioning, safety scanning, A/B testing |
+| 348 | Agent Team Topologies & Organizational Design | Conway's Law, 4 team types, platform-as-product model |
+| 349 | Agent Testing Strategy: The Full Pyramid | 6-layer pyramid, E2E harness, CI/CD integration |
+| 350 | The Principal's Technical Writing | ADR, RFC, strategy memo, postmortem templates and rules |
+| 351 | Agent Build-vs-Buy & Vendor Strategy | LLM provider comparison, framework selection, TCO models |
+| 352 | Agent Mentoring & Developing Engineering Talent | Mentoring at 4 career stages, growth plans, promotion cases |
+| 353 | Agent Product Management for Platform Engineers | Platform-as-product, user research, prioritization, adoption funnel |
+| 354 | Agent Metrics, KPIs & Success Measurement | 4-layer metrics architecture, ROI tracking, SLO dashboards |
+| 355 | Agent Research-to-Production Pipeline | Paper triage, internal benchmarks, A/B experimentation, feature flags |
+| 356 | Agent Incident Communication & Crisis Leadership | Kill switches, incident command, blameless postmortems, drills |
+| 357 | Self-Evolving Agent Platforms | GEPA v2, ARIS 3-stage verification, PRISM drift detection, Trace2Skill |
+| 358 | Agent Memory Architecture at Scale | 8-level cognitive stack, Dream consolidation, Ebbinghaus retention |
+| 359 | The Parallax Safety Pattern | Cognitive-executive separation, cross-model verification, 98.9% block rate |
+| 360 | Multi-Model Agent Architecture | 16+ providers, kernel isolation, 5-layer router, circuit breakers |
+| 361 | Agent Extension Ecosystem Design | 96 packages, 3-tier architecture, skill marketplace, deferred schema |
+| 362 | Agent Fleet & Swarm Architecture at Scale | DAG orchestration, RecursiveLink latent comms, colony & federation |
+| 363 | Autonomous Agent Systems Engineering | Triple-budget governor, stall detection, checkpoint system, HookEngine |
+| 364 | Agent Execution Discipline: TDD State Machine | Gated 6-state automaton, Pivot/Refine recovery, LifecycleBus fan-out |
+| 365 | Agent Reasoning Architecture: System I/II/III | SR2AM tiers, Tournament TTS, Reasoning Graphs, ReasoningBank |
+| 366 | The Harness Intermediate Representation (HIR) | Universal JSONL event stream, replay, audit, compliance, continuity |
+| 367 | Agent Cognitive Architecture: Beliefs & Consistency | Bayesian updating, AGM revision, contradiction resolution, knowledge provenance |
+| 368 | Agent Continual Learning & Forgetting Defense | MoLEM, EWC, Experience Replay, InstinctEngine (ECC v2), MetaClaw |
+| 369 | Agent Causal Reasoning: Correlation to Intervention | PC/FCI algorithms, SCM, do-calculus, counterfactuals, root cause analysis |
+| 370 | Agent Knowledge Graph Engineering | Entity extraction, AST pre-indexing, Dream Cycle, RRF fusion, inverse search |
+| 371 | Agent Context Optimization: NGC, DACS & Compaction | Grow-then-evict, attentional scoping, Slipstream async, 5 compression strategies |
+| 372 | Agent Privacy Architecture | TEE attestation, differential privacy, federated knowledge, cryptographic audit |
+| 373 | Agent Interpretability & Decision Transparency | Decision traces, feature attribution, counterfactuals, 4-layer verification, Pramana claims |
+| 374 | Agent Open-Ended Learning & Emergence | Self-directed goals, auto-curriculum, emergence detection, ecology, self-rewriting |
+
+---
+
+## Part V — June 2026 Deep Research Sprint (Chapters 375–399) ⭐
+
+The latest research: MANGO company blogs, trending papers, breakthrough deep-dives, and comprehensive section syntheses covering every paper referenced in the Lyra Upgrade Master Prompt.
+
+### MANGO Company AI Blogs & Trending Papers (375–378)
+| Ch | Topic | Coverage |
+|----|-------|----------|
+| **375** | **Trending AI Papers May 2026** | 79 papers across 12 categories from 10 arXiv sections |
+| **376** | **MANGO AI Blogs June 2026** | Meta Hyperagents, Google Co-Scientist/Aletheia, OpenAI Automated Researcher, Apple On-Device Agents, Netflix Multi-Agent Platform |
+| **377** | **Trending Papers & Repos June 2026** | 39 papers + 18 GitHub repos catalog with cross-cutting trends |
+| **378** | **Lyra Research Gaps June 2026** | 4 new workstreams (§4.24–4.27), all existing workstreams deepened |
+
+### Breakthrough Paper Deep Dives (379–386)
+| Ch | Paper | Key Insight |
+|----|-------|------------|
+| **379** | **Hyperagents/DGM-H** (Meta, ICLR 2026) | Agents that improve *how* they improve; cross-domain meta-skill transfer; SWE-bench 20%→50% |
+| **380** | **MetaAgent-X & Dr. Zero** | End-to-end RL-trained Designer+Executor co-evolution; zero-data self-evolving search |
+| **381** | **Argus Deep Research** | Searcher-Navigator + evidence graph; BrowseComp 86.2; 64 parallel searchers |
+| **382** | **Adversarial Verification Panel** | ErrorProbe + SABER + Lying with Truths + Identity Anonymization + ReTAS — 5-paper synthesis |
+| **383** | **Anthropic Dreaming & Memory** | REM-sleep memory consolidation; Memory Files; Conway platform; LightMem bio-inspired |
+| **384** | **Harness Engineering Discipline** | OpenAI 1M lines + Netflix 4-pillar + Anthropic cookbook + ThoughtWorks 5 building blocks = 5-pillar framework |
+| **385** | **ICLR 2026 MemAgent Workshop** | MemAgent/MemGAS/MemGen/CraniMem/REMem/LightMem/A-MAC → 6-layer Lyra memory architecture |
+| **386** | **Lyra Reference Implementation** | Architecture blueprint synthesizing all research into Lyra's design |
+
+### Master Prompt §3 Section Syntheses (387–394)
+Each doc covers ALL papers in a master prompt section with Lyra-specific architecture integration:
+
+| Ch | Master Prompt § | Papers | Key Topics |
+|----|----------------|--------|------------|
+| **387** | §3.12 Workflows/Swarms | 18 | Latent Agents, ReTAS, GTD, RADAR, MAGEO, ErrorProbe, MARS², MHGPO, Tree-of-Debate, Rogue Agent Prevention, CTC |
+| **388** | §3.18 Self-Improving Agents | 15 | DGM, SEAL, ADAS, ReflecTool, EvoTest, TF-TTCL, SERM, MetaClaw, SOLAR, DarwinTOD, GEPA |
+| **389** | §3.17 Memory & Context | 12 | Mem0, Letta/MemGPT, Zep/Graphiti, ACON, AnnaAgent, DAVIS, MSI-Agent, Field-Theoretic Memory, COMPASS, ExtAgents |
+| **390** | §3.19 Deep Research & MCP | 16 | Open Deep Research, Tongyi, IterResearch, GPT Researcher, Mind-Map, MCP Spec, OpenHands, GAIA, AgentBench, Terminal-Bench |
+| **391** | §3.15–3.16 Reliability & Safety | 15 | Langfuse, OpenLLMetry, Arize Phoenix, τ-bench, LlamaFirewall, NeMo Guardrails, AgentDojo, CaMeL, Progent |
+| **392** | §3.13 Voice & Audio | 14 | Pipecat, LiveKit, Moshi, CSM, Kokoro, Orpheus, Whisper, Smart Turn, Full-Duplex-Bench, τ-Voice |
+| **393** | §3.14+3.22 Routing & Economics | 9 | RouteLLM, Hybrid LLM, FrugalGPT, Knowledge Access, Diffusion LM Warning, Cost-Augmented MCTS, Speculative Decoding |
+| **394** | §3.20–3.23 Planning & Steering | 15 | RAP, SWE-Search, AFlow, MC-DML, AutoScientists, VirSci, SkillNet + Self-Knowledge, Human Steering |
+
+### Individual Paper Deep Analysis (395–399)
+| Ch | Paper | Depth |
+|----|-------|-------|
+| **395** | **OpenDev Terminal Agent Architecture** (2603.05344) | 5-role compound AI, 5-level ACC, dual memory, 24 reminders, 5-layer safety — THE definitive terminal-agent reference |
+| **396** | **Latent Agents: Internalized Debate** (2604.24881) | Distill multi-agent debate into single model → 93% token savings; agent-specific activation subspaces |
+| **397** | **Agent Misevolution Safety** (2509.26354) | 3-pathway safety degradation (model/memory/tool); 5-layer guard; CRITICAL for any self-evolution |
+| **398** | **Field-Theoretic Memory** (2602.21220) | PDE-governed continuous memory; diffusion, thermodynamic decay, coupling; +116% F1; monitor for maturity |
+| **399** | **ADAS: Automated Agent Design** (2408.08435) | Meta-agent searches agent design space; discovers non-obvious designs beating human-crafted by 5-15% |
+
+### 🆕 New Reading Paths
+
+**June 2026 Sprint:**
+`376 (MANGO overview) → 379→380→381 (breakthrough papers) → 382→383→384→385 (architecture) → 387–394 (section syntheses) → 395→397 (critical deep dives) → lyra-upgrade-master-prompt.md (updated master plan)`
+
+**Self-Evolution Track:**
+`379→380→388→397→399 — Hyperagents → MetaAgent-X → Self-Evolution Synthesis → Safety → Automated Design`
+
+**Memory Track:**
+`383→385→389→398 — Dreaming → MemAgent Workshop → Memory Systems → Field-Theoretic`
+
+**Deep Research Track:**
+`381→390→394 — Argus → Deep Research/MCP → Planning & Steering`
+
+### 🎯 Career Path Reading
+`328 → 113 → 01 → 144 → 327` — Start with the roadmap, then dive into the technical chapters.
+
+---
+
+## Appendix — Lyra: The Reference Implementation
+
+> **[LYRA.md](LYRA.md)** — dedicated file introducing Lyra as the best AI agent ever built.  
+> Lyra is the living embodiment of everything in this corpus: 25 packages, 946 tests, 99.9% coverage, self-evolving, multi-agent orchestration, deep research, streaming CLI, and a complete production harness.
 >
-> - a **chapter icon** + **one-sentence TLDR** for instant orientation,
-> - a **real-world analogy card** (chef during dinner rush, chess engine, bouncer at the door…) that grounds the concept in something familiar,
-> - a **plain-English ELI5 metaphor + explanation** (toggleable via the sidebar; on by default),
-> - **key-numbers stat cards** for the impactful metrics ("+23% on SWE-Bench", "98% cost reduction"),
-> - a **live diagram** — either a hand-crafted Mermaid flowchart or an auto-generated concept card,
-> - **glossary tooltips** that pop up when you hover any technical term (RAG, MCP, KV cache, PRM, RTV…),
-> - **line-by-line code walkthroughs** — the pseudo-code on the core chapters (agent loop, MCP, Reflexion, Voyager, guardrails, agentic RAG, RTV/Meta TTS, DSPy, Deep Agents, verifier loop, HITL, hooks) is paired with a plain-English panel: what each line does, a worked example, and the one thing to remember.
->
-> Plus: cover page, sidebar TOC, full-text search, dark mode, reading progress, bookmarks. Just double-click `index.html` (or run `python3 -m http.server` in this folder and visit `http://localhost:8000`). Re-build after edits with `python3 build_book.py`.
+> **[lyra-upgrade-master-prompt.md](lyra-upgrade-master-prompt.md)** — the master research & planning prompt (1,381 lines): 28 research corpus sections (§3.1–3.28), 27 upgrade workstreams (§4.1–4.27), 5 specific investigations (§5.1–5.3), documentation & testing deliverables. Updated June 1, 2026 with MANGO blogs, "Dreaming" consolidation, Harness Engineering discipline, and 40+ new paper URLs.
 
-## How to read this folder
+---
 
-Every deep-dive follows the same structure:
+## Reading Paths
 
-1. One-line definition
-2. Problem it solves
-3. Mechanism (step-by-step)
-4. Concrete patterns / pseudo-code
-5. Variants & related techniques
-6. Failure modes & anti-patterns
-7. When to use (and when not to)
-8. References
+📖 **Full onboarding with difficulty ratings, time estimates, and role-based paths → [START_HERE.md](START_HERE.md)**
 
-Files are numbered 01–25. Cross-references between files use relative links. If you are new to the space, read in order; if you are picking solutions to specific problems, scan the one-line descriptions below.
+### Quick Reference
+| Path | For | Start |
+|------|-----|-------|
+| 🟢 **Builder** | Engineers building agents | `01 → 02 → 03 → 04 → 43 → 144 → 384` |
+| 🟡 **Researcher** | Theory + papers | `13 → 14 → 15 → 385 → 379 → 381 → 389` |
+| 🔴 **SRE** | Production deployment | `24 → 264 → 265 → 273 → 391 → 403` |
+| ⚫ **Leader** | Architecture + strategy | `328 → 330 → 362 → 384 → 397` |
+| ⭐ **Latest** | June 2026 sprint | `376 → 379 → 380 → 381 → 382 → 383 → 384 → 385`
 
-## Harness & Scaffolding (the "how" of agents)
+---
 
-1. [Agent Loop Architecture](01-agent-loop-architecture.md) — the think/act/observe loop, step budgets, and termination conditions that define what "being an agent" even means.
-2. [Subagent Delegation](02-subagent-delegation.md) — orchestrator-worker pattern with isolated context windows; when it wins and when it fragments coherence.
-3. [Plan Mode](03-plan-mode.md) — a read-only planning phase that produces an artifact the user approves before any mutation.
-4. [Skills (SKILL.md)](04-skills.md) — model-invocable capability packages with progressive disclosure of instructions and tools.
-5. [Hooks](05-hooks.md) — deterministic pre/post-tool-use guardrails that run shell, HTTP, LLM, or agent actions on events.
-6. [Permission Modes](06-permission-modes.md) — safe-autonomy gradients (plan / default / acceptEdits / bypass) and why they matter for trust.
-7. [Model Context Protocol (MCP)](07-model-context-protocol.md) — a standardized client-server tool interface decoupling agents from integrations.
-8. [Context Compaction](08-context-compaction.md) — recursive and hierarchical summarization to survive context-window limits without losing ground truth.
-9. [Memory Files](09-memory-files.md) — persistent semantic/episodic memory as first-class files (CLAUDE.md, memory/*.md).
-10. [Multi-Session Continuity](10-multi-session-continuity.md) — initializer + coding-agent split, artifact handoffs, multi-hour autonomy.
-11. [Verifier/Evaluator Loops](11-verifier-evaluator-loops.md) — GAN-inspired planner/generator/evaluator harnesses for long-running coding.
-12. [Todo / Scratchpad State](12-todo-scratchpad-state.md) — externalizing the plan as a file/tool the agent can reread, so attention degradation doesn't kill progress.
+## Interactive Book
 
-## Agentic Reasoning Techniques (the "what" agents do with the harness)
+```bash
+cd docs && python3 -m http.server    # View index.html
+cd docs && python3 build_book.py     # Rebuild HTML book
+```
 
-13. [ReAct](13-react.md) — the interleaved reasoning + acting pattern that most modern agent loops descend from.
-14. [Reflexion](14-reflexion.md) — verbal self-reflection written into episodic memory to improve across episodes without fine-tuning.
-15. [Tree of Thoughts / LATS](15-tree-of-thoughts-lats.md) — search over a tree of candidate reasoning steps with explicit value functions.
-16. [Plan-and-Solve](16-plan-and-solve.md) — separate planning from execution so the plan is criticized before resources are burned.
-17. [ReWOO](17-rewoo.md) — reason about information needs first, then fetch; decouples reasoning from observations to cut tool-call waste.
-18. [Chain-of-Verification & Self-Refine](18-chain-of-verification-self-refine.md) — structured self-critique loops for factuality.
-19. [Voyager-Style Skill Libraries](19-voyager-skill-libraries.md) — curriculum learning plus a growing library of reusable skills.
-20. [MetaGPT Role-Based Workflows](20-metagpt-role-based-workflows.md) — imposing SDLC roles and artifacts on multi-agent collaboration.
+---
 
-## Production & Reliability (making agents survive contact with users)
-
-21. [LLM-as-Judge & Trajectory Evaluation](21-llm-as-judge-trajectory-eval.md) — scoring whole trajectories, not just final answers, at scale.
-22. [Guardrails & Prompt-Injection Defense](22-guardrails-prompt-injection.md) — structural defenses against adversarial inputs and unsafe outputs.
-23. [Human-in-the-Loop Approval](23-human-in-the-loop.md) — routing high-stakes actions for human sign-off without killing autonomy.
-24. [Observability, Tracing & Cost Attribution](24-observability-tracing.md) — making the inside of a black-box agent visible and billable.
-25. [Agentic RAG with Self-Critique](25-agentic-rag.md) — dynamic retrieval with relevance verification loops, not one-shot RAG.
-
-## Extended Research Set — 2025–2026 papers, industry essays, benchmarks
-
-One file per source in the user-supplied reading list. Sources synthesized from primary links where retrievable; files with insufficient primary access note that explicitly.
-
-### Benchmarks & evaluation
-26. [LinuxArena — Production-Agent Safety](26-linuxarena-production-agent-safety.md) — real Linux prod environments + sabotage tasks (arXiv:2604.15384).
-27. [HORIZON — Long-Horizon Failure Attribution](27-horizon-long-horizon-degradation.md) — why agents degrade as horizons grow (arXiv:2604.11978).
-34. [ClawBench — Live Web Tasks](34-clawbench-live-web-tasks.md) — 153 tasks × 144 production sites; 33.3% best-model success (arXiv:2604.08523).
-38. [Claw-Eval — Trajectory-Aware Evaluation](38-claw-eval.md) — 3 evidence channels, Pass^k, 44% safety-violation recovery (arXiv:2604.06132).
-
-### Harness & architecture — Claude Code era
-29. [Dive into Claude Code — Architecture Under the Hood](29-dive-into-claude-code.md) — reverse-engineered source; 13 principles (arXiv:2604.14228).
-40. [The Art of AI Harness Engineering — Industry Principles](40-harness-engineering-principles.md) — BDTechTalks framing from the Claude Code leak.
-43. [Twelve Agentic Harness Patterns — Catalog](43-twelve-harness-patterns.md) — Generative Programmer's named-patterns catalog.
-44. [Four Pillars of Harness Engineering](44-four-pillars-harness-engineering.md) — State, Context, Guardrails, Entropy.
-46. [Components of a Coding Agent (Raschka)](46-components-of-coding-agent.md) — six components every coding harness needs.
-
-### Frameworks & product layer
-41. [Product Control Plane for Multi-Agent Systems](41-product-control-plane.md) — Permissions / Handoffs / Visibility / Recovery (Adaline Labs).
-42. [LangChain Deep Agents — Planning, Virtual FS, Async Subagents](42-langchain-deep-agents.md) — the open-source distillation of the Claude Code / Devin pattern.
-52. [Dive Into OpenClaw — The Open-Source Agent Harness](52-dive-into-open-claw.md) — Gateway + pluggable harness; the MIT-licensed foil to Claude Code.
-
-### Model & reasoning advances
-31. [GLM-5 — Training for Agentic Engineering](31-glm-5-agentic-engineering.md) — async RL, long-horizon trajectories (arXiv:2602.15763).
-32. [Recurrent-Depth Transformers — Implicit Reasoning](32-recurrent-depth-implicit-reasoning.md) — iterate layers for reasoning depth (arXiv:2604.07822).
-51. [ReBalance — Confidence-Guided Balanced Thinking](51-rebalance-efficient-reasoning.md) — training-free overthink/underthink control (arXiv:2603.12372).
-
-### Self-improving & self-modifying agents
-36. [Autogenesis — Self-Evolving Agent Protocol](36-autogenesis-self-evolving-agents.md) — RSPL / SEPL resource protocols (arXiv:2604.15034).
-45. [Hyperagents — Metacognitive Self-Modification](45-hyperagents-self-modification.md) — DGM-H, editing the editing mechanism (arXiv:2603.19461).
-47. [Adaptation of Agentic AI — Survey](47-adaptation-of-agentic-ai-survey.md) — 4-paradigm taxonomy over post-training, memory, skills (arXiv:2512.16301).
-
-### Domain-specialized agents
-28. [RadAgent — Tool-Using Radiology Agent](28-radagent-agentic-radiology.md) — inspectable stepwise CT interpretation (arXiv:2604.15231).
-30. [GPT-Rosalind — Domain-Specialized Reasoning](30-gpt-rosalind-domain-specialized.md) — OpenAI's life-sciences model, workflow-trained.
-33. [dnaHNet — Hierarchical Genomic Foundation Model](33-dnahnet-genomic-foundation.md) — tokenizer-free, dynamic chunking (arXiv:2602.10603).
-39. [AI and the Structure of Mathematics](39-ai-and-mathematics-structure.md) — proof hypergraphs, AI-driven discovery (arXiv:2604.06107).
-
-### Safety, red-teaming & supply chain
-35. [Malicious Intermediary Attacks on the LLM Supply Chain](35-malicious-intermediary-attacks.md) — compromised API routers (arXiv:2604.08407).
-49. [Agents of Chaos — Red-Teaming Autonomous Agents](49-agents-of-chaos-red-teaming.md) — 11 failure case studies (arXiv:2602.20021).
-
-### Specialized architectures
-48. [VoiceAgentRAG — Dual-Agent Real-Time Voice](48-voiceagentrag-dual-agent.md) — Slow Thinker + Fast Talker (arXiv:2603.02206).
-
-### Neuro-symbolic & reasoning
-37. [Neuro-Symbolic AI — Marcus & Belle AAAI 2026](37-neuro-symbolic-ai.md) — the case against scaling-alone.
-50. [METCL — Neuro-Symbolic Metaphor Reasoning](50-metcl-metaphor-reasoning.md) — typicality-based compositional logic (IJCAI 2025).
-
-## April-2026 Landscape — Ten-link deep-dive set
-
-This set of nine new deep-dives + two pre-existing files covers the April-2026 state of the harness-engineering landscape across research papers, community artifacts, curation projects, managed-agent platforms, domain foundation models, and persistent-memory plugins. Read the synthesis ([76](76-ten-links-synthesis.md)) first to orient, then drill into the individual files.
-
-### Research papers (April 2026 arXiv)
-68. [Scaling Coding Agents via Atomic Skills](68-atomic-skills-scaling-coding-agents.md) — five atomic skills + joint RL + 10K-concurrent sandboxes, +18.7% average (arXiv:2604.05013).
-69. [Agent-World — Self-Evolving Training Arena](69-agent-world-self-evolving-training-arena.md) — 1,978 environments + 19,822 tools + closed-loop co-evolution (arXiv:2604.18292).
-
-### Research curation
-70. [VoltAgent — Awesome-AI-Agent-Papers Ledger](70-voltagent-awesome-ai-agent-papers.md) — 363+ papers across Multi-Agent / Memory & RAG / Eval / Tooling / Security buckets.
-
-### Community artifacts — skills, memory, orchestration
-71. [Karpathy-Skills — Single-File Guardrails](71-karpathy-skills-single-file-guardrails.md) — 60-line CLAUDE.md codifying four principles; 71K stars.
-72. [Claude-Mem — Persistent Memory Compression](72-claude-mem-persistent-memory-compression.md) — 5 hooks + worker + Chroma + 3-layer progressive disclosure; 65K stars.
-73. [Multica — Managed-Agents Platform](73-multica-managed-agents-platform.md) — team-scale orchestration across 8 agent CLIs; 18K stars.
-75. [gstack — Garry Tan's Claude-Code Setup](75-gstack-garry-tan-claude-code-setup.md) — 23 specialist skills + 7-phase sprint + 810× productivity claim.
-
-### Domain foundation models
-74. [Kronos — Financial-Markets Foundation Model](74-kronos-foundation-model-financial-markets.md) — first open FM for candlestick data; 4.1M-499M params; 20K stars.
-
-### Pre-existing files in the ten-link set
-55. [Hermes Agent — Nous Research Self-Improving Agent](55-hermes-agent-self-improving.md) — hosted self-improving agent.
-62. [Everything-Claude-Code — Community Artifact Bundle](62-everything-claude-code.md) — curated Claude-Code ecosystem.
-
-### Synthesis
-76. [Ten-Link Synthesis — April 2026 Landscape](76-ten-links-synthesis.md) — ten cross-cutting themes + three emergent stack patterns + two open questions + recommended reading order.
-
-## Lyra Paper-Set Deep-Dives — 22 frontier papers, paper-grounded
-
-This set of 22 deep-dives + a synthesis covers the Lyra project's reference papers (mirrored locally in `projects/lyra/papers/`). Each file is grounded directly in the actual paper PDF (not secondary sources): full citation, mechanism with equations and pseudocode, experimental results with concrete numbers, ablations, honest limitations, and harness-engineering implications. Read the synthesis ([99](99-papers-deep-dive-synthesis.md)) first to orient, then drill into individual files. Where a paper was already covered by an earlier summary file (Voyager #19, Reflexion #14, MetaGPT #20, SemaClaw #54), the new file is a paper-grounded complement, not a replacement.
-
-### Wave 1 — Capabilities (test-time scaling, memory, skills, factuality, security)
-77. [Meta TTS — Scaling Test-Time Compute for Agentic Coding](77-meta-tts-agentic-coding.md) — RTV + PDR over rollout summaries, +7 to +12 pp on SWE/Terminal-Bench (arXiv:2604.16529).
-78. [NGC — Neural Garbage Collection](78-ngc-neural-garbage-collection.md) — RL-train the LM to forget while reasoning; 2–4× KV cache compression (arXiv:2604.18002).
-79. [Skill-RAG — Failure-State-Aware Retrieval via Hidden-State Probing](79-skill-rag.md) — 4-skill router for adaptive RAG (arXiv:2604.15771).
-80. [KnowRL — Knowledgeable RL for Factuality](80-knowrl.md) — knowledge-aware reward for reasoning models (arXiv:2506.19807).
-81. [ReasoningBank + MaTTS — Self-Evolving Agents via Reasoning Memory](81-reasoningbank.md) — Google Research; memory-aware test-time scaling (arXiv:2509.25140).
-82. [PoisonedRAG — Knowledge Corruption Attacks on RAG](82-poisonedrag.md) — 5 docs flip 97% of NQ answers (USENIX 2025; arXiv:2402.07867).
-83. [SemaClaw (paper-grounded)](83-semaclaw-deep.md) — Midea AIRC's general-purpose personal-AI harness; complements [54](54-semaclaw-general-purpose-agent.md) (arXiv:2604.11548).
-
-### Wave 2 — Performance edges (search, evolution, routing, evaluation, multi-agent foundations)
-84. [SWE-Search — MCTS-Augmented Software Agents](84-swe-search-mcts.md) — intra-attempt MCTS, +23% mean relative on SWE-Bench Lite (ICLR 2025; arXiv:2410.20285).
-85. [AlphaEvolve — Evolutionary Coding Agent for Scientific Discovery](85-alphaevolve.md) — DeepMind; 4×4 complex matmul in 48 mults, real datacenter wins (arXiv:2506.13131).
-86. [FrugalGPT — Cost-Aware LLM Cascades and Routing](86-frugalgpt.md) — Stanford; up to 98% cost reduction at quality parity (arXiv:2305.05176).
-87. [RouteLLM — Learning to Route with Preference Data](87-routellm.md) — UC Berkeley / LMSYS; 75% cost cut at PGR 50% (arXiv:2406.18665).
-88. [Confidence-Driven LLM Router](88-confidence-driven-router.md) — calibration-based escalation, third-generation routing (arXiv:2502.11021).
-89. [Voyager (paper-grounded)](89-voyager-deep.md) — auto-curriculum + skill library; the canonical reference, complements [19](19-voyager-skill-libraries.md) (TMLR 2024; arXiv:2305.16291).
-90. [Reflexion (paper-grounded)](90-reflexion-deep.md) — verbal RL; HumanEval 91% pass@1 with GPT-4; complements [14](14-reflexion.md) (NeurIPS 2023; arXiv:2303.11366).
-91. [MetaGPT (paper-grounded)](91-metagpt-deep.md) — SDLC SOPs as multi-agent comms; complements [20](20-metagpt-role-based-workflows.md) (ICLR 2024; arXiv:2308.00352).
-92. [ChatDev — Communicative Agents for Software Development](92-chatdev.md) — Tsinghua/OpenBMB; chat-chain SDLC (arXiv:2307.07924).
-93. [DSPy — Compiling Declarative LM Pipelines](93-dspy.md) — Stanford; signatures + modules + teleprompters (ICLR 2024; arXiv:2310.03714).
-94. [EAGLE-3 — Speculative Decoding via Training-Time Test](94-eagle3-spec-decoding.md) — ~6× single-stream speedup on Llama 3.3 70B (arXiv:2503.01840).
-95. [OSWorld — Computer-Use Agents in Real OS Environments](95-osworld.md) — 369 tasks; best agent 12% vs human 72% (NeurIPS 2024; arXiv:2404.07972).
-96. [GDPval — Evaluating AI on Real-World Economic Tasks](96-gdpval.md) — OpenAI; 1,320 tasks × 44 occupations × 9 GDP sectors (arXiv:2510.04374).
-97. [Qwen2.5-Math PRM — Lessons in Process Reward Models](97-qwen-prm.md) — LLM-as-judge step labels actively harm PRMs (arXiv:2501.07301).
-
-### Wave 3 — Hardening
-98. [Diversity Collapse in Multi-Agent LLM Systems](98-diversity-collapse-mas.md) — NUS/CUHK-SZ; structural coupling collapses MAS diversity at three levels (ACL 2026 Findings; arXiv:2604.18005).
-
-### Synthesis
-99. [Lyra Paper-Set Synthesis](99-papers-deep-dive-synthesis.md) — ten cross-cutting themes + five emergent stack patterns + three open questions + reading orders.
-
-## Part VIII — May-2026 Update (chapters 100–114)
-
-Fifteen new deep-dives covering the agentic-AI frontier as of May 2026. Themes: pure-RL reasoning recipes, multi-turn agentic RL with diagnostic vocabulary, persistent-memory architectures, the OS-level computer-use race, and the OSS-framework consolidation. Read [114](114-may-2026-landscape-update.md) first for the synthesis, then drill in.
-
-### Reasoning models and agentic RL
-100. [DeepSeek-R1 — Pure RL for Reasoning](100-deepseek-r1-rl-reasoning.md) — GRPO + verifiable reward elicits reasoning without CoT data; foundational for the open reasoning-model era (arXiv:2501.12948; Nature 2025).
-101. [RAGEN — Multi-Turn RL and the Echo Trap](101-ragen-multi-turn-rl-agents.md) — StarPO for interactive agents; names the diversity-collapse failure mode (arXiv:2504.20073).
-102. [ARTIST — Agentic Reasoning + Tool RL](102-artist-agentic-rl-tools.md) — couples reasoning, RL, and tool use; tool-result masking is non-negotiable (arXiv:2505.01441).
-103. [Agent Lightning — Train Any Agent with RL](103-agent-lightning.md) — proxy-based RL retrofit for existing agent codebases (Microsoft Research; arXiv:2508.03680).
-
-### Memory and statefulness
-104. [Mem0 — Production-Ready Long-Term Memory](104-mem0-production-memory.md) — extract → consolidate → retrieve; +26% over OpenAI built-in memory on LOCOMO (ECAI 2025; arXiv:2504.19413).
-105. [Letta — Stateful Persistent Agents](105-letta-stateful-agents.md) — the MemGPT lineage; self-managed memory tools and persistent agent identity (arXiv:2310.08560).
-
-### Computer-use and browser surfaces
-106. [Computer-Use Agents — Anthropic vs OpenAI Operator](106-computer-use-agents.md) — OSWorld 22% → 61.4% in 12 months; HITL gates as the safety contract.
-107. [Browser-Use — DOM-Aware Open-Source Browser Agent](107-browser-use.md) — element-index actions; surpasses Operator on WebVoyager.
-
-### Coding agents and frameworks
-108. [OpenHands & CodeAct — Code-as-Action](108-openhands-codeact.md) — most active OSS coding-agent project; Python actions in a Jupyter sandbox (arXiv:2402.01030).
-109. [smolagents — HuggingFace's Code-Writing Agents](109-smolagents.md) — minimal code-first framework; ~14.8k stars in 15 months.
-110. [LangGraph — State-Graph Agent Framework](110-langgraph.md) — explicit graphs, persistence, time-travel, HITL interrupts; surpassed CrewAI in stars in early 2026.
-
-### Multi-agent and evaluation
-111. [Magentic-One & Magentic-UI — Generalist Multi-Agent](111-magentic-one.md) — Microsoft Research; orchestrator + 4 specialists; HITL companion UI (arXiv:2411.04468).
-112. [BrowseComp — Benchmark for Browsing Agents](112-browsecomp.md) — OpenAI; 1,266 hard-to-find-fact questions; Deep Research at ~50% (arXiv:2504.12516).
-113. [Test-Time Compute Scaling for Agents](113-test-time-compute-agents.md) — parallel / sequential / verifier-guided / diversification; the four levers and when each wins.
-
-### Synthesis
-114. [May-2026 Landscape Update](114-may-2026-landscape-update.md) — synthesizes 100–113; what changed since file 99; the four axes; what's still open.
-
-## Intermediate files (2025–2026 ecosystem and regional coverage)
-
-Additional deep-dives in the 53-67 range cover chaos engineering, SemaClaw, SEA-region landscape, Archon harness-builder, RAGFlow, LobeHub, DeerFlow ByteDance, meta-harness landscape, and breakthrough-project recommendations.
-
-53-54. Chaos engineering + SemaClaw general-purpose agent.
-56-60. SEA (South-East Asia) agent landscape + SEA-specific arXiv papers + top SEA GitHub repos.
-61, 63-65. Archon, RAGFlow, LobeHub, DeerFlow-ByteDance production frameworks.
-66-67. [Meta-Harness Landscape](66-meta-harness-landscape.md) + [Recommended Breakthrough Project — Gnomon](67-recommended-breakthrough-project.md).
-
-## Key sources
-
-Across the collection, the most heavily-cited primary sources are:
-
-- Anthropic Engineering blog — harness design, context engineering, Claude Agent SDK, effective harnesses for long-running agents.
-- Cognition AI — "Don't Build Multi-Agents" (context-sharing primacy).
-- HumanLayer — "Skill Issue: Harness Engineering for Coding Agents".
-- Chroma Research — "Context Rot".
-- arXiv papers for academic techniques (ReAct, Reflexion, ToT, LATS, Self-Refine, Plan-and-Solve, ReWOO, MetaGPT, Voyager, SWE-agent, ACE, Memory in the Age of AI Agents).
-- LangSmith / LangChain docs, LlamaIndex docs, Nemo Guardrails for production patterns.
-- Lilian Weng, Hamel Husain, Eugene Yan, Shreya Shankar, Chip Huyen for applied guidance.
-
-Individual files cite the specific URLs and paper IDs.
+*Built from 374 research chapters, 25 Lyra packages, and 3+ years of agent engineering practice. Updated May 2026.*

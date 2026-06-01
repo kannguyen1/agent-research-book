@@ -142,6 +142,7 @@ Every capability you explicitly asked for, plus 20+ I'm proposing on top. Marked
 This is the core structural argument. Argus runs five tiers in cascade. Each tier returns a *candidate set*; the next tier filters / reranks; the final tier emits the active set. The host harness *always* gets a result; only the latency / cost / accuracy mix changes.
 
 ```mermaid
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#8b5cf6', 'primaryTextColor': '#e2e8f0', 'primaryBorderColor': '#a78bfa', 'lineColor': '#94a3b8', 'secondaryColor': '#1e293b', 'tertiaryColor': '#0d1117', 'background': '#0d1117', 'mainBkg': '#1e293b', 'nodeBorder': '#a78bfa', 'clusterBkg': '#1e293b', 'clusterBorder': '#8b5cf6', 'titleColor': '#c084fc', 'edgeLabelBackground': '#1e293b' }}%%
 flowchart TB
     Q[User query / next task] --> T0[Tier 0 — Native progressive disclosure<br/>name+description in system prompt; LLM picks]
     T0 --> Cap{Catalog size?}
