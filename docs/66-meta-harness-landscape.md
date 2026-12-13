@@ -86,6 +86,8 @@ Twelve frameworks, placed on the plane. One paragraph each. Every placement is a
 
 **revfactory/harness** (<https://github.com/revfactory/harness>) — Declarative + Harness-aware, Claude-Code-plugin-shaped. A meta-skill that takes a domain description and generates an agent team plus their skills, choosing from six architectural patterns (Pipeline, Fan-out/Fan-in, Expert Pool, Producer-Reviewer, Supervisor, Hierarchical Delegation). Includes an evolution mechanism that folds runtime deltas back into the factory — an early-but-real instance of self-modification ([36-autogenesis-self-evolving-agents.md](36-autogenesis-self-evolving-agents.md), [45-hyperagents-self-modification.md](45-hyperagents-self-modification.md), [55-hermes-agent-self-improving.md](55-hermes-agent-self-improving.md)).
 
+**RocketRide** (<https://github.com/rocketride-org/rocketride-server>) — Straddles Declarative/Programmatic. Open source (MIT) AI meta-harness with a C++ runtime, Python and TypeScript SDKs, a CLI and a built-in MCP server, used to build, test and run AI agents and MCP tools in production, with any model and no vendor lock-in. CrewAI, LangChain, LlamaIndex and Deep Agents agents run as nodes next to RocketRide's own agent.
+
 **Meta-Harness (Lee et al.)** (arXiv:2603.28052) — Declarative + Harness-aware, research prototype. The outer loop: propose a harness, score it on held-out tasks, learn from the full execution trace, iterate. Shows 7.7-point improvement with 4× fewer tokens on online text classification. The clearest demonstration that harnesses are searchable objects — not just designed ones.
 
 ## 4. What unifies a good meta-harness — seven traits
@@ -203,6 +205,7 @@ The next synthesis file in the corpus could usefully pick one of G1/G2/G3 and go
 - LlamaIndex. <https://github.com/run-llama/llama_index>
 - RAGFlow. <https://github.com/infiniflow/ragflow>
 - LobeHub. <https://github.com/lobehub/lobehub>
+- RocketRide. <https://github.com/rocketride-org/rocketride-server>
 - Temporal for AI. <https://temporal.io/solutions/ai>
 - Temporal + OpenAI Agents SDK GA (March 2026). <https://temporal.io/blog/announcing-openai-agents-sdk-integration>
 - Restate. <https://restate.dev>
